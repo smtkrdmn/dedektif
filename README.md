@@ -8,6 +8,7 @@ Render ve üretim kodu: karakter çizimleri, sahneler, ses ve montaj hattı.
 |---|---|
 | `characters/src/` | Karakterlerin kaynak SVG dosyaları (düzenlenebilir) |
 | `renders/characters/` | SVG'lerden üretilen PNG'ler |
+| `characters/src/walt/` | Walt'un tek tek ifade ve poz SVG'leri + sheet'ler |
 | `tools/` | Render ve otomasyon scriptleri |
 
 ## Render
@@ -21,9 +22,18 @@ Headless Google Chrome gerekir.
 ## Stil kuralları
 
 - Büyük yuvarlak kafa, kalın koyu kontur (#2B1E16), düz renkli gövde bloğu, ince çubuk kol ve bacaklar.
-- Walt Penny'nin renkleri ve oranları Character Bible'dan gelir: gri flat cap #6B6F75, hardal hırka #C8962E, kırmızı papyon #B8322C, ceviz baston #6E4426 (her zaman sağ elde), Rosie's kahve bardağı (sol elde).
+- Walt Penny'nin renkleri ve oranları Character Bible'dan gelir: gri flat cap #6B6F75, hardal hırka #C8962E, kırmızı papyon #B8322C, ceviz baston #6E4426 (her zaman sağ elde), boynunda belirgin zincirli okuma gözlüğü. Rosie's kahve bardağı kalıcı bir aksesuar değil: sadece sahnenin gerektirdiği pozlarda (booth masası, sip) görünür.
 - Başka hiçbir karakter baston, beyaz bıyık + kırmızı papyon ya da hardal hırka kullanmaz.
 
 ## Durum
 
-- `lineup_v1`: Dead Air Part 1 karakterlerinin ilk taslağı (Walt, Walt silueti, Cal, Nora, garson/Rosie, Dale silueti). Onay bekliyor.
+- `lineup_v1`: Dead Air Part 1 karakterleri (Walt, Walt silueti, Cal, Nora, garson/Rosie, Dale silueti). Onaylandı. (Bu taslakta Walt'un elinde bardak var; kural sonradan değişti, Walt'un güncel hali `characters/src/walt/` altında.)
+- `walt`: 8 ifade (`walt_exp_*`) ve 10 poz (`walt_pose_*`), `tools/walt.py` ile üretilir. Onay bekliyor.
+
+## Walt'u üretmek
+
+```bash
+python3 tools/walt.py
+tools/render_svg.sh characters/src/walt/sheet_expressions.svg renders/characters/walt_expressions.png 1360 720
+tools/render_svg.sh characters/src/walt/sheet_poses.svg renders/characters/walt_poses.png 1700 1060
+```
