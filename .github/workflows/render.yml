@@ -4,8 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       samples:
-        description: "Cycles samples"
+        description: "Cycles samples (realistic mode)"
         default: "64"
+      mode:
+        description: "toon (EEVEE, cartoon) or realistic (Cycles)"
+        default: "toon"
   push:
     branches: [main]
     paths:
@@ -29,22 +32,30 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y imagemagick libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+          sudo apt-get install -y imagemagick libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri
 
       - name: Install Blender (bpy)
         run: pip install -r requirements.txt
 
-      - name: Render Booth Four plate
+      - name: Render Booth Four (toon, Walt in 3D)
+        if: ${{ (github.event.inputs.mode || 'toon') == 'toon' }}
+        run: |
+          mkdir -p renders/shots
+          python blender/diner.py --toon --walt renders/characters/walt_layer_booth_seated.png \
+            --out renders/shots/p1_s03_booth_toon.png 2>&1 | grep -E "render_seconds|Error|Saved"
+
+      - name: Render Booth Four plate (realistic)
+        if: ${{ github.event.inputs.mode == 'realistic' }}
         run: |
           mkdir -p renders/sets renders/shots
           python blender/diner.py --out renders/sets/diner_booth4.png --samples "${{ github.event.inputs.samples || '64' }}"
-
-      - name: Composite Walt
-        run: tools/composite_booth.sh renders/sets/diner_booth4.png renders/shots/p1_s03_booth.png
+          tools/composite_booth.sh renders/sets/diner_booth4.png renders/shots/p1_s03_booth.png
 
       - uses: actions/upload-artifact@v4
         with:
           name: diner-renders
+          if-no-files-found: ignore
           path: |
             renders/sets/diner_booth4.png
             renders/shots/p1_s03_booth.png
+            renders/shots/p1_s03_booth_toon.png

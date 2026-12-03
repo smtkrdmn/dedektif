@@ -10,6 +10,7 @@ Time on the wall clock: 11:40 (Dead Air, Part 1).
 import math
 import sys
 import argparse
+import os
 
 import bpy
 from mathutils import Vector
@@ -21,6 +22,9 @@ ap.add_argument("--out", default="renders/sets/diner_booth4.png")
 ap.add_argument("--preview", action="store_true")
 ap.add_argument("--samples", type=int, default=96)
 ap.add_argument("--clock", default="11:40")
+ap.add_argument("--toon", action="store_true", help="cartoon shading + outlines, EEVEE")
+ap.add_argument("--walt", default="", help="PNG cutout to place in Booth Four as a 3D card")
+ap.add_argument("--engine", default="", help="override render engine (e.g. BLENDER_EEVEE, CYCLES)")
 args = ap.parse_args(argv)
 
 # ------------------------------------------------------------------ reset
@@ -372,17 +376,133 @@ focus.location = (BX, 3.3, 1.2)
 cam_d.dof.focus_object = focus
 scene.camera = cam
 
+# ------------------------------------------------------------------ toon conversion
+def toonify(m):
+    """Swap a Principled material for flat 3-step cartoon shading (keeps emission)."""
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    out = nt.nodes.get("Material Output")
+    if not bsdf or not out:
+        return
+    base_link = next((l for l in nt.links if l.to_socket == bsdf.inputs["Base Color"]), None)
+    diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
+    s2r = nt.nodes.new("ShaderNodeShaderToRGB")
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.0, (0.28, 0.24, 0.30, 1)
+    e[1].position, e[1].color = 0.06, (0.62, 0.58, 0.60, 1)
+    e3 = e.new(0.22); e3.color = (1.0, 1.0, 1.0, 1)
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    if base_link:
+        nt.links.new(base_link.from_socket, mix.inputs["A"])
+    else:
+        mix.inputs["A"].default_value = bsdf.inputs["Base Color"].default_value
+    nt.links.new(diff.outputs["BSDF"], s2r.inputs["Shader"])
+    nt.links.new(s2r.outputs["Color"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], mix.inputs["B"])
+    em = nt.nodes.new("ShaderNodeEmission")
+    nt.links.new(mix.outputs["Result"], em.inputs["Color"])
+    strength = bsdf.inputs["Emission Strength"].default_value
+    if strength > 0:
+        glow = nt.nodes.new("ShaderNodeEmission")
+        glow.inputs["Color"].default_value = bsdf.inputs["Emission Color"].default_value
+        glow.inputs["Strength"].default_value = strength
+        add = nt.nodes.new("ShaderNodeAddShader")
+        nt.links.new(em.outputs["Emission"], add.inputs[0])
+        nt.links.new(glow.outputs["Emission"], add.inputs[1])
+        nt.links.new(add.outputs["Shader"], out.inputs["Surface"])
+    else:
+        nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+
+
+if args.toon:
+    for m in bpy.data.materials:
+        if m.use_nodes:
+            toonify(m)
+    # dark ink outline on everything, like the characters
+    scene.render.use_freestyle = True
+    scene.render.line_thickness_mode = "ABSOLUTE"
+    scene.render.line_thickness = 2.2
+    ls = scene.view_layers[0].freestyle_settings.linesets[0]
+    ls.select_by_visibility = True
+    ls.select_crease = True
+    ls.select_silhouette = True
+    ls.select_border = True
+    if ls.linestyle is None:
+        ls.linestyle = bpy.data.linestyles.new("ink")
+    ls.linestyle.color = (0.10, 0.06, 0.05)
+    ls.linestyle.thickness = 2.2
+    cam_d.dof.use_dof = False
+
+# ------------------------------------------------------------------ Walt as a 3D card in Booth Four
+if args.walt:
+    img = bpy.data.images.load(os.path.abspath(args.walt))
+    W_PX, H_PX = img.size
+    ph = 2.05                      # card height in m (sized so Walt reads at booth scale)
+    pw = ph * W_PX / H_PX
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(BX - 0.05, 3.40, 0.78 - ph * 0.25 + ph / 2),
+                                     rotation=(math.radians(90), 0, 0))
+    card = bpy.context.active_object
+    card.name = "walt_card"
+    card.scale = (pw, ph, 1)
+    cm = bpy.data.materials.new("walt_card")
+    cm.use_nodes = True
+    nt = cm.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            nt.nodes.remove(n)
+    tex = nt.nodes.new("ShaderNodeTexImage"); tex.image = img
+    em = nt.nodes.new("ShaderNodeEmission")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mx = nt.nodes.new("ShaderNodeMixShader")
+    tint = nt.nodes.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    tint.inputs["B"].default_value = hex_rgb("#F3DDBE")
+    nt.links.new(tex.outputs["Color"], tint.inputs["A"])
+    nt.links.new(tint.outputs["Result"], em.inputs["Color"])
+    nt.links.new(tex.outputs["Alpha"], mx.inputs["Fac"])
+    nt.links.new(tr.outputs["BSDF"], mx.inputs[1])
+    nt.links.new(em.outputs["Emission"], mx.inputs[2])
+    nt.links.new(mx.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
+    card.data.materials.append(cm)
+    card.visible_shadow = False
+    # keep the card out of the freestyle outline pass (its edges would draw a frame)
+    cards = bpy.data.collections.new("cards")
+    col.children.link(cards)
+    for c in list(card.users_collection):
+        c.objects.unlink(card)
+    cards.objects.link(card)
+    if scene.render.use_freestyle:
+        ls = scene.view_layers[0].freestyle_settings.linesets[0]
+        ls.select_by_collection = True
+        ls.collection = cards
+        ls.collection_negation = "EXCLUSIVE"
+
 # ------------------------------------------------------------------ render settings
-scene.render.engine = "CYCLES"
-scene.cycles.device = "CPU"
-scene.cycles.samples = 24 if args.preview else args.samples
-scene.cycles.use_denoising = True
+engine = args.engine or ("BLENDER_EEVEE" if args.toon else "CYCLES")
+scene.render.engine = engine
+if engine == "CYCLES":
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = 24 if args.preview else args.samples
+    scene.cycles.use_denoising = True
+else:
+    scene.eevee.taa_render_samples = 16 if args.preview else 32
 scene.render.resolution_x = 1080
 scene.render.resolution_y = 1920
 scene.render.resolution_percentage = 50 if args.preview else 100
-scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
+if args.toon:
+    scene.view_settings.view_transform = "Standard"
+else:
+    scene.view_settings.view_transform = "AgX"
+    scene.view_settings.look = "AgX - Medium High Contrast"
 scene.render.filepath = args.out
 scene.render.image_settings.file_format = "PNG"
+import time
+_t = time.time()
 bpy.ops.render.render(write_still=True)
+print(f"render_seconds {time.time() - _t:.1f}")
 print("rendered", args.out)
