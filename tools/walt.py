@@ -22,6 +22,7 @@ PANTS = "#4A3426"
 SHOE = "#3A2A1E"
 CANE = "#6E4426"
 GOLD = "#C9A227"
+GLASS = "#634812"  # reading glasses + chain: dark antique gold
 WHITE = "#FFFFFF"
 BG = "#EFC25E"
 
@@ -92,8 +93,8 @@ def head(expr="neutral", glasses=False):
     s.append(eyes(expr))
     if glasses:
         for x in (-21, 21):
-            s.append(f'<circle cx="{x}" cy="-1" r="13" fill="#FFFFFF" fill-opacity="0.25" stroke="{GOLD}" stroke-width="3.5"/>')
-        s.append(f'<line x1="-8" y1="-2" x2="8" y2="-2" stroke="{GOLD}" stroke-width="3"/>')
+            s.append(f'<circle cx="{x}" cy="-1" r="13" fill="#FFFFFF" fill-opacity="0.25" stroke="{GLASS}" stroke-width="3.5"/>')
+        s.append(f'<line x1="-8" y1="-2" x2="8" y2="-2" stroke="{GLASS}" stroke-width="3"/>')
     l, r = BROWS[expr]
     s.append(brow(l, expr == "stern"))
     s.append(brow(r, expr == "stern"))
@@ -159,17 +160,11 @@ def torso(chain=True):
          f'<path d="M 17 -203 L 0 -194 L 17 -185 Z" fill="{RED}" stroke="{OUT}" stroke-width="3" stroke-linejoin="round"/>',
          f'<circle cx="0" cy="-194" r="4" fill="{RED}" stroke="{OUT}" stroke-width="2.5"/>']
     if chain:
-        chain_d = "M -24 -200 Q -22 -160 -22 -150 M 24 -200 Q 22 -160 22 -150"
-        s.append(f'<path d="{chain_d}" fill="none" stroke="{OUT}" stroke-width="6" stroke-linecap="round"/>'
-                 f'<path d="{chain_d}" fill="none" stroke="{GOLD}" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>')
-        for x in (-12, 12):
-            s.append(f'<circle cx="{x}" cy="-146" r="11" fill="#DCEBF2" stroke="{OUT}" stroke-width="7"/>'
-                     f'<circle cx="{x}" cy="-146" r="11" fill="none" stroke="{GOLD}" stroke-width="3.5"/>'
-                     f'<path d="M {x-5} -151 l 4 -3" stroke="{WHITE}" stroke-width="2.5" stroke-linecap="round"/>')
-        s.append(f'<path d="M -2 -148 Q 0 -152 2 -148" fill="none" stroke="{OUT}" stroke-width="6" stroke-linecap="round"/>'
-                 f'<path d="M -2 -148 Q 0 -152 2 -148" fill="none" stroke="{GOLD}" stroke-width="3" stroke-linecap="round"/>')
+        s.append(f'<path d="M -24 -200 Q -14 -150 -9 -150 M 24 -200 Q 14 -150 9 -150" fill="none" stroke="{GLASS}" stroke-width="2.5"/>'
+                 f'<circle cx="-9" cy="-148" r="7" fill="none" stroke="{GLASS}" stroke-width="3.5"/>'
+                 f'<circle cx="9" cy="-148" r="7" fill="none" stroke="{GLASS}" stroke-width="3.5"/>')
     else:
-        s.append(f'<path d="M -24 -200 Q -30 -230 -36 -258 M 24 -200 Q 30 -230 36 -258" fill="none" stroke="{GOLD}" stroke-width="2"/>')
+        s.append(f'<path d="M -24 -200 Q -30 -230 -36 -258 M 24 -200 Q 30 -230 36 -258" fill="none" stroke="{GLASS}" stroke-width="2.5"/>')
     return "".join(s)
 
 
