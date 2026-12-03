@@ -210,6 +210,12 @@ def pose(name):
         props = table() + cup(46, -116) + cane((-150, -116), (-178, 0), side=1)
         return figure("neutral", "", booth_back(), arms, front_props=props)
 
+    if name == "booth_layer":  # for compositing over a 3D plate: no scenery, clipped at table line
+        arms = limb([(-34, -182), (-56, -140), (-30, -118)]) + hand(-28, -118) + \
+               limb([(34, -182), (58, -140), (40, -118)]) + hand(40, -118)
+        return ('<clipPath id="tableline"><rect x="-400" y="-600" width="800" height="490"/></clipPath>'
+                '<g clip-path="url(#tableline)">' + figure("neutral", "", "", arms) + "</g>")
+
     if name == "walk":
         legs = limb([(-16, -78), (-26, -40), (-36, -8)]) + limb([(16, -78), (22, -40), (34, -10)]) + \
                shoe(-42, -4, -10) + shoe(40, -6, 12)
@@ -304,6 +310,10 @@ def main():
     for n in POSES:
         open(os.path.join(DST, f"walt_pose_{n}.svg"), "w").write(
             svg(400, 480, f'<g transform="translate(200 460)">{pose(n)}</g>'))
+
+    # compositing layers (not in sheets)
+    open(os.path.join(DST, "walt_layer_booth_seated.svg"), "w").write(
+        svg(400, 480, f'<g transform="translate(200 470)">{pose("booth_layer")}</g>'))
 
     # expression sheet 4x2
     body = []

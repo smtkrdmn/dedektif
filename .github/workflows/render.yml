@@ -1,0 +1,50 @@
+name: Render diner test
+
+on:
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: "Cycles samples"
+        default: "64"
+  push:
+    branches: [main]
+    paths:
+      - "blender/**"
+      - "characters/src/**"
+      - "tools/**"
+      - ".github/workflows/render.yml"
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
+
+      - name: Install Blender (bpy)
+        run: pip install bpy
+
+      - name: Render Booth Four plate
+        run: |
+          mkdir -p renders/sets renders/shots
+          python blender/diner.py --out renders/sets/diner_booth4.png --samples "${{ github.event.inputs.samples || '64' }}"
+
+      - name: Composite Walt
+        run: tools/composite_booth.sh renders/sets/diner_booth4.png renders/shots/p1_s03_booth.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diner-renders
+          path: |
+            renders/sets/diner_booth4.png
+            renders/shots/p1_s03_booth.png

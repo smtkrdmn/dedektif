@@ -37,3 +37,16 @@ python3 tools/walt.py
 tools/render_svg.sh characters/src/walt/sheet_expressions.svg renders/characters/walt_expressions.png 1360 720
 tools/render_svg.sh characters/src/walt/sheet_poses.svg renders/characters/walt_poses.png 1700 1060
 ```
+
+## 3D setler (Blender)
+
+Setler `blender/` altında Python scriptleri olarak durur ve Blender'ın Python modülü (`pip install bpy`) ile render edilir.
+
+```bash
+python blender/diner.py --out renders/sets/diner_booth4.png --samples 64
+tools/composite_booth.sh renders/sets/diner_booth4.png renders/shots/p1_s03_booth.png
+```
+
+GitHub Actions (`.github/workflows/render.yml`) aynı adımları bulutta çalıştırır; sonuçlar run sayfasında `diner-renders` artifact'ı olarak indirilir.
+
+> Repo public. Vaka çözümü ya da yayınlanmamış bölümlere ait spoiler içeren hiçbir dosya buraya eklenmez.
