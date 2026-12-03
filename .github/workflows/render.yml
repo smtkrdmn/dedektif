@@ -32,7 +32,7 @@ jobs:
           sudo apt-get install -y imagemagick libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1
 
       - name: Install Blender (bpy)
-        run: pip install bpy
+        run: pip install -r requirements.txt
 
       - name: Render Booth Four plate
         run: |
