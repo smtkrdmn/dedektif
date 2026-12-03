@@ -25,6 +25,15 @@ Headless Google Chrome gerekir.
 - Walt Penny'nin renkleri ve oranları Character Bible'dan gelir: gri flat cap #6B6F75, hardal hırka #C8962E, kırmızı papyon #B8322C, ceviz baston #6E4426 (her zaman sağ elde), boynunda belirgin zincirli okuma gözlüğü. Rosie's kahve bardağı kalıcı bir aksesuar değil: sadece sahnenin gerektirdiği pozlarda (booth masası, sip) görünür.
 - Başka hiçbir karakter baston, beyaz bıyık + kırmızı papyon ya da hardal hırka kullanmaz.
 
+## Hareket ve tempo kuralları (onaylandı, 3 Aralık)
+
+- Neredeyse her karede bir şey hareket eder. Tamamen ölü kare yok denecek kadar az olmalı (hedef: %5'in altında).
+- Kamera hemen her zaman hareket eder (hedef: karelerin yaklaşık %80'i). Varsayılan hareket çok yavaş bir süzülmedir; büyük hareketler yalnızca hikâye gerektirdiğinde yapılır.
+- Sert kesme yok. Kamera bir sahneden diğerine uçarak geçer.
+- Görüntü yaklaşık her 2 saniyede değişir, yaklaşık her 1 saniyede yeni küçük bir olay başlar (bir nesne belirir, altyazı vurgulanır, Walt'un ifadesi değişir).
+- Kamera yolu ve karakter konumları önce three.js ile tarayıcıda planlanır ve kaba bir hareketli taslak olarak onaya sunulur. Blender aynı planı (JSON) kare kare render eder.
+- Render GitHub Actions'ta paralel işlere bölünerek yapılır.
+
 ## Durum
 
 - `lineup_v1`: Dead Air Part 1 karakterleri (Walt, Walt silueti, Cal, Nora, garson/Rosie, Dale silueti). Onaylandı. (Bu taslakta Walt'un elinde bardak var; kural sonradan değişti, Walt'un güncel hali `characters/src/walt/` altında.)
