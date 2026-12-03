@@ -28,7 +28,7 @@ Headless Google Chrome gerekir.
 ## Durum
 
 - `lineup_v1`: Dead Air Part 1 karakterleri (Walt, Walt silueti, Cal, Nora, garson/Rosie, Dale silueti). Onaylandı. (Bu taslakta Walt'un elinde bardak var; kural sonradan değişti, Walt'un güncel hali `characters/src/walt/` altında.)
-- `walt`: 8 ifade (`walt_exp_*`) ve 10 poz (`walt_pose_*`), `tools/walt.py` ile üretilir. Onay bekliyor.
+- `walt`: 8 ifade (`walt_exp_*`) ve 10 poz (`walt_pose_*`), `tools/walt.py` ile üretilir. Onaylandı (3 Aralık 2026).
 
 ## Walt'u üretmek
 
