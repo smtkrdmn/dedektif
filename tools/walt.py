@@ -207,7 +207,7 @@ def pose(name):
     if name == "booth":
         arms = limb([(-34, -182), (-56, -140), (-30, -118)]) + hand(-28, -118) + \
                limb([(34, -182), (58, -140), (40, -118)]) + hand(40, -118)
-        props = table() + cup(46, -116) + cane((-104, -196), (-128, -90))
+        props = table() + cup(46, -116) + cane((-150, -116), (-178, 0), side=1)
         return figure("neutral", "", booth_back(), arms, front_props=props)
 
     if name == "walk":
@@ -250,7 +250,7 @@ def pose(name):
         napkin = (f'<path d="M -50 -114 L 40 -114 L 52 -100 L -62 -100 Z" fill="{WHITE}" stroke="{OUT}" stroke-width="3"/>'
                   f'<path d="M -40 -106 L 30 -106 M -30 -110 v 8 M -2 -110 v 8 M 22 -110 v 8" stroke="{OUT}" stroke-width="2"/>'
                   f'<line x1="14" y1="-118" x2="24" y2="-104" stroke="#1F3F8A" stroke-width="5" stroke-linecap="round"/>')
-        props = table() + napkin + cane((-104, -196), (-128, -90))
+        props = table() + napkin + cane((-150, -116), (-178, 0), side=1)
         return figure("thinking", "", booth_back(), arms, front_props=props, lean=6, glasses=True, head_dy=8)
 
     if name == "sip":
