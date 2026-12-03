@@ -1,0 +1,100 @@
+name: Render shot (parallel)
+
+# Renders a three.js shot plan (planner/shots/<shot>.json) in Blender, split over
+# parallel jobs, then adds fades + captions and commits the MP4 to renders/tests/.
+on:
+  workflow_dispatch:
+    inputs:
+      shot:
+        description: "Shot plan name in planner/shots/"
+        default: "p1_open10"
+      chunks:
+        description: "Parallel render jobs (max 20)"
+        default: "20"
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chunks: ${{ steps.split.outputs.chunks }}
+      size: ${{ steps.split.outputs.size }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bake plan
+        run: node planner/bake.mjs "planner/shots/${{ inputs.shot }}.json" baked/frames.json
+      - id: split
+        run: |
+          n=$(python3 -c "import json;print(len(json.load(open('baked/frames.json'))['frames']))")
+          c=${{ inputs.chunks }}
+          size=$(( (n + c - 1) / c ))
+          echo "size=$size" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(python3 -c "import json;print(json.dumps(list(range($c))))")" >> "$GITHUB_OUTPUT"
+          echo "$n frames, $c jobs, $size frames each"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baked
+          path: baked/frames.json
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: baked
+          path: baked
+      - name: Render frames
+        run: |
+          a=$(( ${{ matrix.chunk }} * ${{ needs.plan.outputs.size }} ))
+          b=$(( a + ${{ needs.plan.outputs.size }} ))
+          python blender/diner.py --toon --walt renders/characters/walt_layer_booth_seated.png \
+            --plan baked/frames.json --frames "$a:$b" --outdir frames 2>&1 | grep -E "render_seconds|done|Error|Traceback"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: frames/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Encode
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install pillow
+          mkdir -p frames renders/tests
+          cp dl/frames-*/*.png frames/
+          ls frames | wc -l
+          python tools/post_frames.py dl/baked/frames.json frames "renders/tests/${{ inputs.shot }}.mp4"
+      - name: Commit video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add "renders/tests/${{ inputs.shot }}.mp4"
+          git commit -m "Render: ${{ inputs.shot }}"
+          git pull --rebase
+          git push

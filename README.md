@@ -34,6 +34,14 @@ Headless Google Chrome gerekir.
 - Kamera yolu ve karakter konumları önce three.js ile tarayıcıda planlanır ve kaba bir hareketli taslak olarak onaya sunulur. Blender aynı planı (JSON) kare kare render eder.
 - Render GitHub Actions'ta paralel işlere bölünerek yapılır.
 
+## Hareketli çekim hattı (three.js planı, Blender render)
+
+1. `planner/shots/<shot>.json`: kamera anahtar kareleri (segmentler), saat, kararmalar, altyazılar. Koordinatlar Blender'ınkiyle aynı (z yukarı, metre).
+2. `node planner/bake.mjs planner/shots/<shot>.json out.frames.json`: her kare için kamera konumu, hedef, lens, saat.
+3. Kaba taslak: `python3 tools/animatic.py <shot> renders/tests/<shot>_animatic.mp4` (three.js blokaj, saniyeler sürer). Tarayıcıda oynatmak için repo kökünü sunup `planner/index.html?shot=<shot>` aç.
+4. Onaydan sonra Actions'ta "Render shot (parallel)" iş akışını çalıştır: plan 20 işe bölünür, Blender (cartoon mod, EEVEE) kareleri çizer, `tools/post_frames.py` kararma ve altyazıyı ekler, MP4 `renders/tests/<shot>.mp4` olarak repoya yazılır.
+5. Setin yerleşimi değişirse planlayıcı için `planner/layout.json`'ı yenile: `python blender/diner.py --toon --studio --walt renders/characters/walt_layer_booth_seated.png --export-layout planner/layout.json`.
+
 ## Durum
 
 - `lineup_v1`: Dead Air Part 1 karakterleri (Walt, Walt silueti, Cal, Nora, garson/Rosie, Dale silueti). Onaylandı. (Bu taslakta Walt'un elinde bardak var; kural sonradan değişti, Walt'un güncel hali `characters/src/walt/` altında.)

@@ -13,7 +13,7 @@ import argparse
 import os
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 # ------------------------------------------------------------------ args
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
@@ -25,6 +25,11 @@ ap.add_argument("--clock", default="11:40")
 ap.add_argument("--toon", action="store_true", help="cartoon shading + outlines, EEVEE")
 ap.add_argument("--walt", default="", help="PNG cutout to place in Booth Four as a 3D card")
 ap.add_argument("--engine", default="", help="override render engine (e.g. BLENDER_EEVEE, CYCLES)")
+ap.add_argument("--studio", action="store_true", help="also build the WHFR studio (x offset 30 m)")
+ap.add_argument("--plan", default="", help="baked frames JSON from the three.js planner: render an animation")
+ap.add_argument("--frames", default="", help="frame range for --plan, e.g. 0:40 (end exclusive)")
+ap.add_argument("--outdir", default="renders/frames", help="where --plan frames go")
+ap.add_argument("--export-layout", default="", help="write set boxes as JSON for the planner and quit")
 args = ap.parse_args(argv)
 
 # ------------------------------------------------------------------ reset
@@ -48,6 +53,7 @@ def mat(name, color, rough=0.5, metal=0.0, emit=None, strength=0.0, checker=None
     if key in _mats:
         return _mats[key]
     m = bpy.data.materials.new(name)
+    m["flat_hex"] = (emit if strength and strength > 1 else None) or (checker[0] if checker else color)
     m.use_nodes = True
     nt = m.node_tree
     bsdf = nt.nodes["Principled BSDF"]
@@ -317,18 +323,77 @@ for h in range(12):
     a = math.radians(h * 30)
     box(f"tick_{h}", (CLX + 0.2 * math.sin(a), FY - 0.165, CLZ + 0.2 * math.cos(a)), (0.012, 0.005, 0.04),
         M["ink"], rot=(0, a, 0))
-hh, mm = (int(v) for v in args.clock.split(":"))
-ma = math.radians(mm * 6)
-ha = math.radians((hh % 12) * 30 + mm * 0.5)
-for name, ang, length, width in (("hand_min", ma, 0.19, 0.014), ("hand_hour", ha, 0.12, 0.022)):
-    box(name, (CLX + length / 2 * math.sin(ang), FY - 0.175, CLZ + length / 2 * math.cos(ang)),
-        (width, 0.006, length), M["ink"], rot=(0, ang, 0))
+HAND_SPECS = (("hand_min", 0.19, 0.014), ("hand_hour", 0.12, 0.022))
+HAND_PIVOT = Vector((CLX, FY - 0.175, CLZ))
+for name, length, width in HAND_SPECS:
+    hand = box(name, (CLX, FY - 0.175, CLZ + length / 2), (width, 0.006, length), M["ink"])
+    # box() bakes the transform into the mesh; move the origin to the clock centre so the
+    # hand can simply be rotated about the y axis
+    hand.data.transform(Matrix.Translation(-HAND_PIVOT))
+    hand.location = HAND_PIVOT
+
+
+def set_clock(minutes):
+    """Rotate the hands for a time given in minutes after midnight (float ok)."""
+    m = minutes % 60
+    h = (minutes / 60.0) % 12
+    for name, _len, _w in HAND_SPECS:
+        ang = math.radians(m * 6 if name == "hand_min" else h * 30)
+        bpy.data.objects[name].rotation_euler = (0, ang, 0)
+
+
+_hh, _mm = (int(v) for v in args.clock.split(":"))
+set_clock(_hh * 60 + _mm)
 cyl("clock_pin", (CLX, FY - 0.18, CLZ), 0.015, 0.01, M["counter_front"], rot=(math.radians(90), 0, 0))
 
 # ceiling pendants along counter
 for i, y in enumerate([0.6, 1.8, 3.0]):
     cyl(f"cpend_cord_{i}", (CX - 0.4, y, 2.8), 0.006, 0.6, M["ink"])
     sphere(f"cpend_{i}", (CX - 0.4, y, 2.45), 0.11, M["lamp"])
+
+# ------------------------------------------------------------------ WHFR studio (separate set, x offset 30 m)
+SX = 30.0
+if args.studio or args.plan:
+    M.update({
+        "st_wall": mat("st_wall", "#2E3446", 0.9),
+        "st_floor": mat("st_floor", "#23201F", 0.8),
+        "st_panel": mat("st_panel", "#3B4257", 0.9, stripes=("#3B4257", "#343A4E", 6.0)),
+        "blind": mat("blind", "#BFC6D6", 0.6, emit="#6F86C8", strength=0.25),
+        "desk": mat("desk", "#4A3326", 0.5),
+        "console": mat("console", "#1C1D22", 0.4),
+        "btn_g": mat("btn_g", "#46E08A", 0.3, emit="#46E08A", strength=6),
+        "btn_a": mat("btn_a", "#FFB347", 0.3, emit="#FFB347", strength=6),
+        "onair": mat("onair", "#FF2A2A", 0.3, emit="#FF1E1E", strength=30),
+        "onair_txt": mat("onair_txt", "#FFF4E8", 0.3, emit="#FFF4E8", strength=8),
+        "sil": mat("sil", "#0E0B10", 0.9),
+        "mic": mat("mic", "#2A2A2E", 0.3, 0.8),
+    })
+    box("st_floor", (SX, 1.5, -0.05), (4.4, 6.0, 0.1), M["st_floor"])
+    box("st_ceiling", (SX, 1.5, 2.85), (4.4, 6.0, 0.1), M["st_wall"])
+    box("st_far", (SX, 4.0, 1.4), (4.4, 0.2, 2.8), M["st_panel"])
+    box("st_left", (SX - 2.2, 1.5, 1.4), (0.2, 6.0, 2.8), M["st_wall"])
+    box("st_right", (SX + 2.2, 1.5, 1.4), (0.2, 6.0, 2.8), M["st_wall"])
+    box("st_near", (SX, -1.5, 1.4), (4.4, 0.2, 2.8), M["st_wall"])
+    # window on far wall, blinds down (Lights Out ritual)
+    box("st_win_frame", (SX + 0.9, 3.88, 1.55), (1.5, 0.04, 1.2), M["console"])
+    for i in range(16):
+        box(f"st_slat_{i}", (SX + 0.9, 3.84, 1.0 + i * 0.07), (1.4, 0.02, 0.05), M["blind"], rot=(math.radians(20), 0, 0))
+    # ON AIR lamp over the door side
+    box("st_onair", (SX - 0.9, 3.86, 2.25), (0.7, 0.06, 0.22), M["onair"], 0.02)
+    text("st_onair_txt", "ON AIR", (SX - 0.9, 3.82, 2.25), 0.12, M["onair_txt"], extrude=0.004)
+    # desk + console + mic
+    box("st_desk", (SX, 2.6, 0.74), (1.8, 0.8, 0.05), M["desk"], 0.01)
+    box("st_desk_front", (SX, 2.22, 0.38), (1.8, 0.04, 0.72), M["desk"])
+    box("st_console", (SX + 0.35, 2.55, 0.8), (0.7, 0.4, 0.06), M["console"], 0.01)
+    for i in range(6):
+        box(f"st_btn_{i}", (SX + 0.1 + i * 0.1, 2.45, 0.835), (0.04, 0.04, 0.01), M["btn_g"] if i % 2 else M["btn_a"])
+    cyl("st_mic_post", (SX - 0.2, 2.8, 0.95), 0.012, 0.4, M["mic"])
+    cyl("st_mic_arm", (SX - 0.2, 2.65, 1.15), 0.01, 0.32, M["mic"], rot=(math.radians(90), 0, 0))
+    cyl("st_mic", (SX - 0.2, 2.5, 1.12), 0.045, 0.14, M["mic"])
+    # Dale: distant featureless silhouette at the desk
+    cyl("st_sil_body", (SX - 0.2, 3.05, 0.95), 0.24, 0.6, M["sil"])
+    sphere("st_sil_head", (SX - 0.2, 3.05, 1.42), 0.15, M["sil"])
+    box("st_chair", (SX - 0.2, 3.3, 0.9), (0.55, 0.08, 0.8), M["sil"], 0.03)
 
 # ------------------------------------------------------------------ lights
 def light(name, kind, loc, energy, color, size=0.3, rot=(0, 0, 0)):
@@ -353,6 +418,10 @@ light("counter_fill_2", "POINT", (CX - 0.4, 3.0, 2.3), 90, "#FFD49A", 0.2)
 light("neon_spill", "AREA", (0.0, FY - 0.4, 2.7), 90, "#FF3B6B", 1.4, rot=(math.radians(100), 0, 0))
 light("window_blue", "AREA", (-0.75, FY + 0.4, 1.7), 140, "#4A6CFF", 2.5, rot=(math.radians(-90), 0, 0))
 light("room_ambient", "AREA", (0, 1.0, 3.0), 45, "#FFE2B8", 4.0)
+if args.studio or args.plan:
+    light("st_red", "POINT", (SX - 0.9, 3.4, 2.1), 120, "#FF2A2A", 0.2)
+    light("st_desk", "POINT", (SX + 0.4, 2.2, 1.5), 40, "#FFC27A", 0.2)
+    light("st_blind", "AREA", (SX + 0.9, 3.5, 1.6), 25, "#7D95E0", 1.2, rot=(math.radians(90), 0, 0))
 
 world = bpy.data.worlds.new("world")
 scene.world = world
@@ -499,10 +568,63 @@ if args.toon:
 else:
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
-scene.render.filepath = args.out
 scene.render.image_settings.file_format = "PNG"
+import json
 import time
-_t = time.time()
-bpy.ops.render.render(write_still=True)
-print(f"render_seconds {time.time() - _t:.1f}")
-print("rendered", args.out)
+
+
+def export_layout(path):
+    """Every mesh as a world-space box + flat colour, for the three.js planner."""
+    out = []
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in scene.objects:
+        if o.type not in ("MESH", "FONT"):
+            continue
+        corners = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        lo = [min(c[i] for c in corners) for i in range(3)]
+        hi = [max(c[i] for c in corners) for i in range(3)]
+        color = "#888888"
+        if o.active_material:
+            m = o.active_material
+            src = m.get("flat_hex")
+            color = src or color
+        out.append({"name": o.name, "min": lo, "max": hi, "color": color})
+    lights = [{"name": o.name, "pos": list(o.location), "color": "#%02x%02x%02x" % tuple(int(min(1, c) * 255) for c in o.data.color)}
+              for o in scene.objects if o.type == "LIGHT"]
+    with open(path, "w") as f:
+        json.dump({"boxes": out, "lights": lights}, f)
+    print("layout", path, len(out), "boxes")
+
+
+def apply_frame(fr):
+    cam.location = Vector(fr["pos"])
+    cam.rotation_euler = (Vector(fr["target"]) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam_d.lens = fr["lens"]
+    if "clock" in fr:
+        set_clock(fr["clock"])
+
+
+if args.export_layout:
+    export_layout(args.export_layout)
+elif args.plan:
+    plan = json.load(open(args.plan))
+    frames = plan["frames"]
+    a, b = 0, len(frames)
+    if args.frames:
+        a, b = (int(v) for v in args.frames.split(":"))
+        b = min(b, len(frames))
+    os.makedirs(args.outdir, exist_ok=True)
+    t0 = time.time()
+    for i in range(a, b):
+        apply_frame(frames[i])
+        scene.render.filepath = os.path.join(os.path.abspath(args.outdir), f"f{i:04d}.png")
+        t = time.time()
+        bpy.ops.render.render(write_still=True)
+        print(f"frame {i} render_seconds {time.time() - t:.1f}", flush=True)
+    print(f"done {b - a} frames in {time.time() - t0:.0f}s")
+else:
+    scene.render.filepath = args.out
+    _t = time.time()
+    bpy.ops.render.render(write_still=True)
+    print(f"render_seconds {time.time() - _t:.1f}")
+    print("rendered", args.out)

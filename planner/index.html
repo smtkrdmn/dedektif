@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Shot planner</title>
+<style>
+  html, body { margin: 0; background: #111; color: #ddd; font: 13px system-ui, sans-serif; }
+  #stage { position: relative; width: 540px; height: 960px; margin: 0 auto; }
+  canvas { display: block; }
+  #hud { position: absolute; left: 8px; top: 8px; padding: 4px 8px; background: rgba(0,0,0,.55); border-radius: 4px; }
+  #bar { width: 540px; margin: 8px auto; display: flex; gap: 8px; align-items: center; }
+  #bar input { flex: 1; }
+  body.capture #hud, body.capture #bar { display: none; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="stage"><div id="hud"></div></div>
+<div id="bar"><button id="play">Play</button><input id="t" type="range" min="0" max="10" step="0.0417" value="0"><span id="tl"></span></div>
+<script type="module">
+import * as THREE from "three";
+import { cameraAt, clockAt, fadeAt, vfovDeg } from "./plan.js";
+
+const q = new URLSearchParams(location.search);
+const shot = q.get("shot") || "p1_open10";
+const capture = q.has("capture");
+if (capture) document.body.classList.add("capture");
+
+const [layout, plan] = await Promise.all([
+  fetch("./layout.json").then((r) => r.json()),
+  fetch(`./shots/${shot}.json`).then((r) => r.json()),
+]);
+
+const W = 540, H = 960;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(1);
+document.getElementById("stage").prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#0b1430");
+scene.add(new THREE.HemisphereLight("#fff1dc", "#2a2030", 1.6));
+
+// Blockout: every Blender object as its world-space box, flat colour, with dark edges
+const edgeMat = new THREE.LineBasicMaterial({ color: "#1a0f0c" });
+const byName = {};
+for (const b of layout.boxes) {
+  if (b.name === "walt_card") continue;
+  const size = b.max.map((v, i) => Math.max(0.004, v - b.min[i]));
+  const geo = new THREE.BoxGeometry(...size);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: b.color }));
+  mesh.position.set(...b.max.map((v, i) => (v + b.min[i]) / 2));
+  scene.add(mesh);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+  edges.position.copy(mesh.position);
+  scene.add(edges);
+  byName[b.name] = mesh;
+}
+for (const l of layout.lights) {
+  const p = new THREE.PointLight(l.color, 2.5, 6, 1.5);
+  p.position.set(...l.pos);
+  scene.add(p);
+}
+
+// Walt card: the real cutout, so framing matches the final render
+const card = layout.boxes.find((b) => b.name === "walt_card");
+if (card) {
+  const tex = await new THREE.TextureLoader().loadAsync("../renders/characters/walt_layer_booth_seated.png");
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const w = card.max[0] - card.min[0], h = card.max[2] - card.min[2];
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+  m.position.set((card.max[0] + card.min[0]) / 2, (card.max[1] + card.min[1]) / 2, (card.max[2] + card.min[2]) / 2);
+  m.rotation.x = Math.PI / 2;
+  scene.add(m);
+}
+
+// Clock hands as thin boxes we can rotate (mirrors set_clock in diner.py)
+const CLX = 1.45, CLZ = 2.3, HANDY = 4.0 - 0.18;
+const hands = [["hand_min", 0.19, 0.014], ["hand_hour", 0.12, 0.022]].map(([n, len, wid]) => {
+  if (byName[n]) byName[n].visible = false;
+  const g = new THREE.BoxGeometry(wid, 0.01, len);
+  g.translate(0, 0, len / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: "#2b1e16" }));
+  m.position.set(CLX, HANDY, CLZ);
+  scene.add(m);
+  return [n, m];
+});
+function setClock(min) {
+  for (const [n, m] of hands) {
+    const ang = n === "hand_min" ? ((min % 60) * 6 * Math.PI) / 180 : ((((min / 60) % 12) * 30) * Math.PI) / 180;
+    m.rotation.set(0, ang, 0);
+  }
+}
+
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.02, 100);
+cam.up.set(0, 0, 1);
+const hud = document.getElementById("hud");
+const fadeEl = Object.assign(document.createElement("div"), { style: "position:absolute;inset:0;background:#000;pointer-events:none;opacity:0" });
+document.getElementById("stage").append(fadeEl);
+
+function renderAt(t) {
+  const c = cameraAt(plan, t);
+  cam.position.set(...c.pos);
+  cam.lookAt(...c.target);
+  cam.fov = vfovDeg(c.lens);
+  cam.updateProjectionMatrix();
+  const clk = clockAt(plan, t);
+  if (clk != null) setClock(clk);
+  renderer.render(scene, cam);
+  fadeEl.style.opacity = capture ? 0 : 1 - fadeAt(plan, t);
+  const hh = Math.floor(clk / 60), mm = Math.floor(clk % 60);
+  hud.textContent = `${t.toFixed(2)}s · ${c.segment} · ${c.lens.toFixed(0)}mm · ${hh}:${String(mm).padStart(2, "0")}`;
+}
+window.renderAt = renderAt;
+window.plan = plan;
+
+const slider = document.getElementById("t");
+slider.max = plan.duration;
+slider.oninput = () => renderAt(+slider.value);
+let playing = false, start = 0;
+document.getElementById("play").onclick = () => { playing = !playing; start = performance.now() - slider.value * 1000; tick(); };
+function tick() {
+  if (!playing) return;
+  let t = (performance.now() - start) / 1000;
+  if (t > plan.duration) { t = 0; start = performance.now(); }
+  slider.value = t; renderAt(t);
+  requestAnimationFrame(tick);
+}
+renderAt(0);
+window.plannerReady = true;
+</script>
+</body>
+</html>
