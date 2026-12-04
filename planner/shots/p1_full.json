@@ -887,18 +887,6 @@
       "text": "[TRAIN HORN]"
     },
     {
-      "t0": 27.0,
-      "t1": 33.6,
-      "kind": "waveforms",
-      "mode": "train"
-    },
-    {
-      "t0": 34.6,
-      "t1": 38.3,
-      "kind": "waveforms",
-      "mode": "flat"
-    },
-    {
       "t0": 38.9,
       "t1": 40.6,
       "kind": "phone",
