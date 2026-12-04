@@ -191,6 +191,43 @@ def trim(a, thresh=0.01):
     return a[max(0, idx[0] - int(0.02 * SR)): idx[-1] + int(0.06 * SR)]
 
 
+def voice_style(k, spec):
+    """'am_fenrir' or a blend like 'am_onyx:0.6+am_fenrir:0.4'."""
+    if ":" not in spec:
+        return spec
+    return sum(float(w) * k.get_voice_style(n) for n, w in (p.split(":") for p in spec.split("+")))
+
+
+def pitch_shift(a, semis):
+    """Lower (negative) or raise the voice by resampling; the length changes with it."""
+    r = 2 ** (semis / 12)
+    return np.interp(np.arange(int(len(a) / r)) * r, np.arange(len(a)), a)
+
+
+def synth_line(k, line, speed):
+    """Speak a line. 'pause' > 0 speaks it sentence by sentence so gaps can sit between them.
+    'phonemes' replaces the text for words TTS reads wrong (e.g. a grunt). 'pitch' in semitones."""
+    v = voice_style(k, line["voice"])
+    sp = line.get("speed") or speed
+    if line.get("phonemes"):
+        texts, kw = [line["phonemes"]], {"is_phonemes": True}
+    else:
+        texts = re.findall(r"[^.?!]+[.?!]+", line["say"]) if line.get("pause") else [line["say"]]
+        texts = [x.strip() for x in texts] or [line["say"]]
+        kw = {}
+    out = []
+    for txt in texts:
+        a, sr = k.create(txt, voice=v, speed=sp, lang="en-us", **kw)
+        a = trim(np.asarray(a, dtype=np.float64))
+        if line.get("pitch"):
+            a = pitch_shift(a, line["pitch"])
+        if sr != SR:
+            a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)
+        a = voice_fx(a, line.get("fx"))
+        out.append((a, syllables(txt if not kw else line["say"])))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("plan")
@@ -208,27 +245,40 @@ def main():
     captions = []
     lines = plan.get("narration", [])
     for li, line in enumerate(lines):
-        audio, sr = k.create(line["say"], voice=line["voice"], speed=line.get("speed") or speed, lang="en-us")
-        audio = trim(np.asarray(audio, dtype=np.float64))
-        if sr != SR:  # resample (linear is fine for speech at this ratio)
-            audio = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio)
-        audio = voice_fx(audio, line.get("fx"))
+        segs = synth_line(k, line, speed)  # [(audio, syllables)], sentence by sentence
+        gap = np.zeros(int(line.get("pause", 0.0) * SR))
+        spans, parts, pos = [], [], 0
+        for i, (a_, syl) in enumerate(segs):
+            spans.append((pos, pos + len(a_), syl))
+            parts.append(a_)
+            pos += len(a_)
+            if i < len(segs) - 1 and len(gap):
+                parts.append(gap)
+                pos += len(gap)
+        audio = np.concatenate(parts)
         dur = len(audio) / SR
         nxt_t = lines[li + 1]["t"] if li + 1 < len(lines) else plan["duration"]
         if line["t"] + dur > nxt_t - 0.1:
             print(f"  !! OVERLAP: line at {line['t']} ends {line['t'] + dur:.2f}, next starts {nxt_t}")
         place(voice, audio, line["t"])
+
+        def at(frac):  # fraction of the line's syllables -> seconds into the line (skips pauses)
+            target, acc = frac * sum(x[2] for x in spans), 0
+            for a0, a1, syl in spans:
+                if target <= acc + syl:
+                    return (a0 + (a1 - a0) * (target - acc) / syl) / SR
+                acc += syl
+            return spans[-1][1] / SR
         # caption chunks timed by their share of syllables in the spoken line
         weights = [syllables(re.sub(r"\d", "ab", c.replace("*", ""))) for c in line["chunks"]]
         tot, acc = sum(weights), 0
         for c, w in zip(line["chunks"], weights):
-            t0 = line["t"] + dur * acc / tot
+            t0 = line["t"] + at(acc / tot)
             acc += w
-            t1 = line["t"] + dur * acc / tot
+            t1 = line["t"] + at(acc / tot)
             captions.append({"t0": round(t0, 3), "t1": round(t1 + 0.15, 3), "text": c})
         # the last chunk of a line stays up a little longer (it is usually the punch word)
-        nxt = lines[li + 1]["t"] if li + 1 < len(lines) else plan["duration"]
-        captions[-1]["t1"] = round(min(nxt - 0.1, line["t"] + dur + 0.6), 3)
+        captions[-1]["t1"] = round(min(nxt_t - 0.1, line["t"] + dur + 0.6), 3)
         print(f"{line['voice']}: {dur:.2f}s  '{line['say']}'")
     # chunks hold until the next one starts (no flicker), last one of a line holds 0.15 s longer
     for i in range(len(captions) - 1):
