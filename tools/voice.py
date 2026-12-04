@@ -1,0 +1,177 @@
+"""Narration + sound for a shot plan: Kokoro voices, synthesized SFX, captions timed to the voice.
+
+Usage (needs kokoro-onnx + model files, see README):
+  python tools/voice.py planner/shots/p1_open10.json renders/audio/p1_open10_mix.wav \
+      --model kokoro-v1.0.onnx --voices voices-v1.0.bin
+
+- Each narration line is spoken (voice, plan's voice_speed), silence-trimmed and placed at its t.
+- The line's caption chunks are timed in proportion to their share of the spoken text
+  (vowel groups ~ syllables), and written back into the plan's "captions".
+- SFX cues ("sfx") are synthesized with numpy, so the repo needs no sound library.
+The mix is a 48 kHz mono WAV, committed with the plan so CI can assemble without Kokoro.
+"""
+import argparse
+import json
+import re
+
+import numpy as np
+import soundfile as sf
+
+SR = 48000
+rng = np.random.default_rng(7)
+
+
+# ---------------------------------------------------------------- tiny synth kit
+def env(n, a=0.01, r=0.1):
+    e = np.ones(n)
+    na, nr = int(a * SR), int(r * SR)
+    if na:
+        e[:na] = np.linspace(0, 1, na)
+    if nr:
+        e[-nr:] *= np.linspace(1, 0, nr)
+    return e
+
+
+def lowpass(x, cutoff):
+    a = np.exp(-2 * np.pi * cutoff / SR)
+    y = np.empty_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        y[i] = acc
+    return y
+
+
+def highpass(x, cutoff):
+    return x - lowpass(x, cutoff)
+
+
+def brown(n):
+    b = np.cumsum(rng.standard_normal(n))
+    b -= lowpass(b, 0.5)
+    return b / (np.abs(b).max() + 1e-9)
+
+
+def sfx(kind, dur=1.0):
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    if kind == "room":        # late-night diner: low murmur + fridge hum
+        x = 0.5 * lowpass(brown(n), 400) + 0.08 * np.sin(2 * np.pi * 60 * t) + 0.04 * np.sin(2 * np.pi * 120 * t)
+        return 0.10 * x * env(n, 0.3, 0.4)
+    if kind == "studio":      # sealed room tone, faint electrical buzz
+        x = 0.4 * lowpass(brown(n), 200) + 0.05 * np.sign(np.sin(2 * np.pi * 50 * t))
+        return 0.07 * lowpass(x, 900) * env(n, 0.3, 0.3)
+    if kind == "radio":       # AM hiss from the counter radio
+        x = highpass(lowpass(rng.standard_normal(n), 3500), 900)
+        return 0.035 * x * env(n, 0.2, 0.3)
+    if kind == "tick":        # clock minute hand click
+        m = int(0.05 * SR)
+        c = rng.standard_normal(m) * np.exp(-np.arange(m) / (0.004 * SR))
+        return 0.5 * highpass(c, 1500)
+    if kind in ("whoosh_in", "whoosh_out"):
+        x = rng.standard_normal(n)
+        sweep = np.linspace(300, 4000, n) if kind == "whoosh_in" else np.linspace(4000, 300, n)
+        y = np.empty(n)
+        acc = 0.0
+        for i in range(n):  # moving one-pole lowpass
+            a = np.exp(-2 * np.pi * sweep[i] / SR)
+            acc = (1 - a) * x[i] + a * acc
+            y[i] = acc
+        shape = np.sin(np.pi * np.linspace(0, 1, n)) ** 2
+        return 0.35 * y * shape / (np.abs(y).max() + 1e-9)
+    if kind == "sting":       # low dread hit under "dead."
+        n = int(2.2 * SR)
+        t = np.arange(n) / SR
+        x = np.sin(2 * np.pi * 55 * t) + 0.5 * np.sin(2 * np.pi * 82.4 * t) + 0.3 * np.sin(2 * np.pi * 110 * t * (1 - 0.02 * t))
+        thump = lowpass(rng.standard_normal(n), 120) * np.exp(-t / 0.08) * 6
+        return 0.30 * (x * np.exp(-t / 0.9) + thump) * env(n, 0.005, 0.4)
+    if kind == "rewind":      # clock spinning back: fast ticks speeding up then slowing
+        out = np.zeros(n)
+        k = sfx("tick")
+        pos, gap = 0.0, 0.12
+        while pos < dur - 0.06:
+            i = int(pos * SR)
+            out[i:i + len(k)] += 0.6 * k[: max(0, min(len(k), n - i))]
+            u = pos / dur
+            gap = 0.12 - 0.09 * np.sin(np.pi * u)
+            pos += gap
+        return out
+    if kind == "title_hit":   # soft low boom for the title plate
+        n = int(1.4 * SR)
+        t = np.arange(n) / SR
+        return 0.35 * np.sin(2 * np.pi * 48 * t) * np.exp(-t / 0.35)
+    raise ValueError(kind)
+
+
+def place(track, clip, t, gain=1.0):
+    i = int(t * SR)
+    j = min(len(track), i + len(clip))
+    if j > i:
+        track[i:j] += gain * clip[: j - i]
+
+
+def syllables(s):
+    return max(1, len(re.findall(r"[aeiouy]+", s.lower())))
+
+
+def trim(a, thresh=0.01):
+    idx = np.where(np.abs(a) > thresh)[0]
+    if not len(idx):
+        return a
+    return a[max(0, idx[0] - int(0.02 * SR)): idx[-1] + int(0.06 * SR)]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("plan")
+    ap.add_argument("out")
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--voices", required=True)
+    a = ap.parse_args()
+
+    from kokoro_onnx import Kokoro
+    k = Kokoro(a.model, a.voices)
+    plan = json.load(open(a.plan))
+    speed = plan.get("voice_speed", 1.0)
+    total = np.zeros(int((plan["duration"] + 1.0) * SR))
+    voice = np.zeros_like(total)
+    captions = []
+    lines = plan.get("narration", [])
+    for li, line in enumerate(lines):
+        audio, sr = k.create(line["say"], voice=line["voice"], speed=speed, lang="en-us")
+        audio = trim(np.asarray(audio, dtype=np.float64))
+        if sr != SR:  # resample (linear is fine for speech at this ratio)
+            audio = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio)
+        dur = len(audio) / SR
+        place(voice, audio, line["t"])
+        # caption chunks timed by their share of syllables in the spoken line
+        weights = [syllables(re.sub(r"\d", "ab", c.replace("*", ""))) for c in line["chunks"]]
+        tot, acc = sum(weights), 0
+        for c, w in zip(line["chunks"], weights):
+            t0 = line["t"] + dur * acc / tot
+            acc += w
+            t1 = line["t"] + dur * acc / tot
+            captions.append({"t0": round(t0, 3), "t1": round(t1 + 0.15, 3), "text": c})
+        # the last chunk of a line stays up a little longer (it is usually the punch word)
+        nxt = lines[li + 1]["t"] if li + 1 < len(lines) else plan["duration"]
+        captions[-1]["t1"] = round(min(nxt - 0.1, line["t"] + dur + 0.6), 3)
+        print(f"{line['voice']}: {dur:.2f}s  '{line['say']}'")
+    # chunks hold until the next one starts (no flicker), last one of a line holds 0.15 s longer
+    for i in range(len(captions) - 1):
+        if captions[i + 1]["t0"] - captions[i]["t1"] < 0.25:
+            captions[i]["t1"] = captions[i + 1]["t0"]
+    for cue in plan.get("sfx", []):
+        place(total, sfx(cue["kind"], cue.get("dur", 1.0)), cue["t"])
+    # duck the bed under the voice a little
+    duck = 1.0 - 0.35 * np.clip(lowpass(np.abs(voice), 8) * 12, 0, 1)
+    mix = total * duck + 0.9 * voice
+    mix = mix[: int(plan["duration"] * SR)]
+    mix /= max(1.0, np.abs(mix).max() / 0.95)
+    sf.write(a.out, mix.astype(np.float32), SR)
+    plan["captions"] = captions
+    json.dump(plan, open(a.plan, "w"), indent=2)
+    print("wrote", a.out, "and", len(captions), "captions into", a.plan)
+
+
+if __name__ == "__main__":
+    main()

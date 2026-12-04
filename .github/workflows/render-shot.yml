@@ -89,7 +89,9 @@ jobs:
           mkdir -p frames renders/tests
           cp dl/frames-*/*.png frames/
           ls frames | wc -l
-          python tools/post_frames.py dl/baked/frames.json frames "renders/tests/${{ inputs.shot }}.mp4"
+          audio=""
+          [ -f "renders/audio/${{ inputs.shot }}_mix.wav" ] && audio="--audio renders/audio/${{ inputs.shot }}_mix.wav"
+          python tools/post_frames.py dl/baked/frames.json frames "renders/tests/${{ inputs.shot }}.mp4" $audio
       - name: Commit video
         run: |
           git config user.name "github-actions[bot]"

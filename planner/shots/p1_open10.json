@@ -231,47 +231,47 @@
   "captions": [
     {
       "t0": 0.15,
-      "t1": 1.0,
+      "t1": 1.214,
       "text": "At *11:52*,"
     },
     {
-      "t0": 1.0,
-      "t1": 1.8,
+      "t0": 1.214,
+      "t1": 2.066,
       "text": "the whole town"
     },
     {
-      "t0": 1.8,
-      "t1": 2.9,
+      "t0": 2.066,
+      "t1": 3.343,
       "text": "heard Dale Whitaker"
     },
     {
-      "t0": 2.9,
-      "t1": 4.1,
+      "t0": 3.343,
+      "t1": 4.6,
       "text": "on the radio."
     },
     {
-      "t0": 4.7,
-      "t1": 5.6,
+      "t0": 4.6,
+      "t1": 5.88,
       "text": "But at *11:45*,"
     },
     {
-      "t0": 5.6,
-      "t1": 6.3,
+      "t0": 5.88,
+      "t1": 6.947,
       "text": "he was already"
     },
     {
-      "t0": 6.3,
-      "t1": 7.2,
+      "t0": 6.947,
+      "t1": 7.8,
       "text": "*dead.*"
     },
     {
       "t0": 7.8,
-      "t1": 8.6,
+      "t1": 8.683,
       "text": "Twelve minutes"
     },
     {
-      "t0": 8.6,
-      "t1": 9.4,
+      "t0": 8.683,
+      "t1": 9.636,
       "text": "earlier."
     }
   ],
@@ -283,5 +283,86 @@
       "y": 0.86
     }
   ],
-  "narration": "At 11:52, the whole town heard Dale Whitaker on the radio. But at 11:45, he was already dead. Twelve minutes earlier."
+  "narration": [
+    {
+      "t": 0.15,
+      "voice": "am_michael",
+      "say": "At eleven fifty-two, the whole town heard Dale Whitaker on the radio.",
+      "chunks": [
+        "At *11:52*,",
+        "the whole town",
+        "heard Dale Whitaker",
+        "on the radio."
+      ]
+    },
+    {
+      "t": 4.6,
+      "voice": "am_michael",
+      "say": "But at eleven forty-five, he was already dead.",
+      "chunks": [
+        "But at *11:45*,",
+        "he was already",
+        "*dead.*"
+      ]
+    },
+    {
+      "t": 7.8,
+      "voice": "am_michael",
+      "say": "Twelve minutes earlier.",
+      "chunks": [
+        "Twelve minutes",
+        "earlier."
+      ]
+    }
+  ],
+  "voice_speed": 1.2,
+  "sfx": [
+    {
+      "t": 0.0,
+      "kind": "room",
+      "dur": 4.4
+    },
+    {
+      "t": 0.0,
+      "kind": "radio",
+      "dur": 4.4
+    },
+    {
+      "t": 2.05,
+      "kind": "tick"
+    },
+    {
+      "t": 3.9,
+      "kind": "whoosh_in",
+      "dur": 0.6
+    },
+    {
+      "t": 4.4,
+      "kind": "studio",
+      "dur": 3.0
+    },
+    {
+      "t": 6.9,
+      "kind": "sting"
+    },
+    {
+      "t": 7.1,
+      "kind": "whoosh_out",
+      "dur": 0.6
+    },
+    {
+      "t": 7.9,
+      "kind": "rewind",
+      "dur": 1.3
+    },
+    {
+      "t": 7.4,
+      "kind": "room",
+      "dur": 2.6
+    },
+    {
+      "t": 9.3,
+      "kind": "title_hit"
+    }
+  ]
 }
