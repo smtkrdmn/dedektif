@@ -204,6 +204,18 @@ def pitch_shift(a, semis):
     return np.interp(np.arange(int(len(a) / r)) * r, np.arange(len(a)), a)
 
 
+def age_voice(a, semis, sr, wob_hz=5.5, trem=0.12):
+    """Older voice (Walt): pitch down with a slow wobble in pitch and a light tremolo. No added noise."""
+    n, r = len(a), 2 ** (semis / 12)
+    t = np.arange(int(n / r)) / sr
+    wob = 1 + 0.012 * np.sin(2 * np.pi * wob_hz * t + 1.3) + 0.006 * np.sin(2 * np.pi * 2.3 * t)
+    pos = np.cumsum(np.full(len(t), r) * wob)
+    pos = pos[pos < n - 1]
+    y = np.interp(pos, np.arange(n), a)
+    y *= 1 - trem * 0.5 * (1 + np.sin(2 * np.pi * wob_hz * np.arange(len(y)) / sr))
+    return y * np.abs(a).max() / (np.abs(y).max() + 1e-9)
+
+
 def synth_line(k, line, speed):
     """Speak a line. 'pause' > 0 speaks it sentence by sentence so gaps can sit between them.
     'phonemes' replaces the text for words TTS reads wrong (e.g. a grunt). 'pitch' in semitones."""
@@ -219,7 +231,9 @@ def synth_line(k, line, speed):
     for txt in texts:
         a, sr = k.create(txt, voice=v, speed=sp, lang="en-us", **kw)
         a = trim(np.asarray(a, dtype=np.float64))
-        if line.get("pitch"):
+        if line.get("age"):
+            a = age_voice(a, line.get("pitch", 0), sr)
+        elif line.get("pitch"):
             a = pitch_shift(a, line["pitch"])
         if sr != SR:
             a = np.interp(np.arange(int(len(a) * SR / sr)) * sr / SR, np.arange(len(a)), a)

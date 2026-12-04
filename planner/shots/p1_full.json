@@ -981,15 +981,16 @@
     },
     {
       "t": 16.9,
-      "voice": "am_fenrir",
-      "speed": 1.15,
+      "voice": "am_adam:0.65+am_fenrir:0.35",
+      "speed": 1.08,
       "say": "There's my eleven fifty. Twenty years. Never missed once.",
       "chunks": [
         "\u201cThere's my *11:50*.\u201d",
         "Twenty years.",
         "Never missed once."
       ],
-      "pitch": -4
+      "pitch": -3,
+      "age": true
     },
     {
       "t": 22.6,
@@ -1004,13 +1005,14 @@
     },
     {
       "t": 25.0,
-      "voice": "am_fenrir",
-      "speed": 1.15,
+      "voice": "am_adam:0.65+am_fenrir:0.35",
+      "speed": 1.08,
       "say": "Is he?",
       "chunks": [
         "Is he?"
       ],
-      "pitch": -4
+      "pitch": -3,
+      "age": true
     },
     {
       "t": 27.6,
@@ -1035,14 +1037,15 @@
     },
     {
       "t": 33.0,
-      "voice": "am_fenrir",
-      "speed": 0.8,
+      "voice": "am_adam:0.65+am_fenrir:0.35",
+      "speed": 0.85,
       "say": "Hm.",
       "chunks": [
         "Hm."
       ],
-      "pitch": -4,
-      "phonemes": "h\u02c8\u028c\u02d0m"
+      "pitch": -3,
+      "phonemes": "h\u02c8\u028c\u02d0m",
+      "age": true
     },
     {
       "t": 36.0,
@@ -1071,8 +1074,8 @@
     },
     {
       "t": 50.6,
-      "voice": "am_fenrir",
-      "speed": 1.21,
+      "voice": "am_adam:0.65+am_fenrir:0.35",
+      "speed": 1.14,
       "say": "Dale was on the air till eleven fifty-two. Something about that doesn't sit right. So where do we start, kid? Nora, or the tape of the last broadcast? Comment A or B. Your move, detective.",
       "chunks": [
         "Dale was on the air",
@@ -1086,8 +1089,9 @@
         "Comment *A* or *B*.",
         "Your move, detective."
       ],
-      "pitch": -4,
-      "pause": 0.4
+      "pitch": -3,
+      "pause": 0.35,
+      "age": true
     }
   ],
   "sfx": [
@@ -1296,17 +1300,17 @@
     },
     {
       "t0": 16.9,
-      "t1": 18.452,
+      "t1": 18.443,
       "text": "\u201cThere's my *11:50*.\u201d"
     },
     {
-      "t0": 18.452,
-      "t1": 19.117,
+      "t0": 18.443,
+      "t1": 19.104,
       "text": "Twenty years."
     },
     {
-      "t0": 19.117,
-      "t1": 21.048,
+      "t0": 19.104,
+      "t1": 21.026,
       "text": "Never missed once."
     },
     {
@@ -1326,7 +1330,7 @@
     },
     {
       "t0": 25.0,
-      "t1": 26.299,
+      "t1": 26.36,
       "text": "Is he?"
     },
     {
@@ -1356,7 +1360,7 @@
     },
     {
       "t0": 33.0,
-      "t1": 34.46,
+      "t1": 34.36,
       "text": "Hm."
     },
     {
@@ -1406,52 +1410,52 @@
     },
     {
       "t0": 50.6,
-      "t1": 51.735,
+      "t1": 51.769,
       "text": "Dale was on the air"
     },
     {
-      "t0": 51.735,
-      "t1": 52.681,
+      "t0": 51.769,
+      "t1": 52.744,
       "text": "till *11:52*."
     },
     {
-      "t0": 52.681,
-      "t1": 54.401,
+      "t0": 52.744,
+      "t1": 54.403,
       "text": "Something about that"
     },
     {
-      "t0": 54.401,
-      "t1": 55.091,
+      "t0": 54.403,
+      "t1": 55.08,
       "text": "doesn't sit right."
     },
     {
-      "t0": 55.091,
-      "t1": 57.088,
+      "t0": 55.08,
+      "t1": 57.035,
       "text": "So where do we start, kid?"
     },
     {
-      "t0": 57.088,
-      "t1": 57.932,
+      "t0": 57.035,
+      "t1": 57.84,
       "text": "*Nora*,"
     },
     {
-      "t0": 57.932,
-      "t1": 58.803,
+      "t0": 57.84,
+      "t1": 58.742,
       "text": "or the *tape*"
     },
     {
-      "t0": 58.803,
-      "t1": 59.892,
+      "t0": 58.742,
+      "t1": 59.87,
       "text": "of the last broadcast?"
     },
     {
-      "t0": 59.892,
-      "t1": 61.434,
+      "t0": 59.87,
+      "t1": 61.471,
       "text": "Comment *A* or *B*."
     },
     {
-      "t0": 61.434,
-      "t1": 63.778,
+      "t0": 61.471,
+      "t1": 63.829,
       "text": "Your move, detective."
     }
   ]
