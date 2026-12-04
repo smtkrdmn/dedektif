@@ -147,7 +147,7 @@ def text(name, body, loc, size, material, rot=(math.radians(90), 0, 0), align="C
 
 # ------------------------------------------------------------------ materials
 M = {
-    "wall": mat("wall", "#F1DFC0", 0.85, stripes=("#F3E2C4", "#E9D2AD", 3.0)),
+    "wall": mat("wall", "#CDB894", 0.85, stripes=("#CDB894", "#BCA47E", 3.0)),
     "wainscot": mat("wainscot", "#5FB3A1", 0.5, coat=0.3),
     "chrome": mat("chrome", "#D8DCE0", 0.18, 1.0),
     "floor": mat("floor", "#111111", 0.35, checker=("#F4F0E6", "#1A1A1A", 3.0), coat=0.6),
@@ -358,7 +358,7 @@ if args.studio or args.plan:
         "st_wall": mat("st_wall", "#2E3446", 0.9),
         "st_floor": mat("st_floor", "#23201F", 0.8),
         "st_panel": mat("st_panel", "#3B4257", 0.9, stripes=("#3B4257", "#343A4E", 6.0)),
-        "blind": mat("blind", "#BFC6D6", 0.6, emit="#6F86C8", strength=0.25),
+        "blind": mat("blind", "#C9D2EA", 0.6, emit="#9DB2F0", strength=0.9),
         "desk": mat("desk", "#4A3326", 0.5),
         "console": mat("console", "#1C1D22", 0.4),
         "btn_g": mat("btn_g", "#46E08A", 0.3, emit="#46E08A", strength=6),
@@ -375,9 +375,9 @@ if args.studio or args.plan:
     box("st_right", (SX + 2.2, 1.5, 1.4), (0.2, 6.0, 2.8), M["st_wall"])
     box("st_near", (SX, -1.5, 1.4), (4.4, 0.2, 2.8), M["st_wall"])
     # window on far wall, blinds down (Lights Out ritual)
-    box("st_win_frame", (SX + 0.9, 3.88, 1.55), (1.5, 0.04, 1.2), M["console"])
+    box("st_win_frame", (SX + 0.8, 3.88, 1.55), (1.7, 0.04, 1.3), M["console"])
     for i in range(16):
-        box(f"st_slat_{i}", (SX + 0.9, 3.84, 1.0 + i * 0.07), (1.4, 0.02, 0.05), M["blind"], rot=(math.radians(20), 0, 0))
+        box(f"st_slat_{i}", (SX + 0.8, 3.84, 0.97 + i * 0.075), (1.6, 0.02, 0.055), M["blind"], rot=(math.radians(20), 0, 0))
     # ON AIR lamp over the door side
     box("st_onair", (SX - 0.9, 3.86, 2.25), (0.7, 0.06, 0.22), M["onair"], 0.02)
     text("st_onair_txt", "ON AIR", (SX - 0.9, 3.82, 2.25), 0.12, M["onair_txt"], extrude=0.004)
@@ -387,13 +387,7 @@ if args.studio or args.plan:
     box("st_console", (SX + 0.35, 2.55, 0.8), (0.7, 0.4, 0.06), M["console"], 0.01)
     for i in range(6):
         box(f"st_btn_{i}", (SX + 0.1 + i * 0.1, 2.45, 0.835), (0.04, 0.04, 0.01), M["btn_g"] if i % 2 else M["btn_a"])
-    cyl("st_mic_post", (SX - 0.2, 2.8, 0.95), 0.012, 0.4, M["mic"])
-    cyl("st_mic_arm", (SX - 0.2, 2.65, 1.15), 0.01, 0.32, M["mic"], rot=(math.radians(90), 0, 0))
-    cyl("st_mic", (SX - 0.2, 2.5, 1.12), 0.045, 0.14, M["mic"])
     # Dale: distant featureless silhouette at the desk
-    cyl("st_sil_body", (SX - 0.2, 3.05, 0.95), 0.24, 0.6, M["sil"])
-    sphere("st_sil_head", (SX - 0.2, 3.05, 1.42), 0.15, M["sil"])
-    box("st_chair", (SX - 0.2, 3.3, 0.9), (0.55, 0.08, 0.8), M["sil"], 0.03)
 
 # ------------------------------------------------------------------ lights
 def light(name, kind, loc, energy, color, size=0.3, rot=(0, 0, 0)):
@@ -412,16 +406,16 @@ def light(name, kind, loc, energy, color, size=0.3, rot=(0, 0, 0)):
 
 
 light("booth_key", "POINT", (BX, 2.75, 2.3), 320, "#FFB868", 0.15)
-light("counter_fill_0", "POINT", (CX - 0.4, 0.6, 2.3), 90, "#FFD49A", 0.2)
-light("counter_fill_1", "POINT", (CX - 0.4, 1.8, 2.3), 90, "#FFD49A", 0.2)
-light("counter_fill_2", "POINT", (CX - 0.4, 3.0, 2.3), 90, "#FFD49A", 0.2)
+light("counter_fill_0", "POINT", (CX - 0.4, 0.6, 2.3), 32 if args.toon else 90, "#FFD49A", 0.2)
+light("counter_fill_1", "POINT", (CX - 0.4, 1.8, 2.3), 32 if args.toon else 90, "#FFD49A", 0.2)
+light("counter_fill_2", "POINT", (CX - 0.4, 3.0, 2.3), 32 if args.toon else 90, "#FFD49A", 0.2)
 light("neon_spill", "AREA", (0.0, FY - 0.4, 2.7), 90, "#FF3B6B", 1.4, rot=(math.radians(100), 0, 0))
 light("window_blue", "AREA", (-0.75, FY + 0.4, 1.7), 140, "#4A6CFF", 2.5, rot=(math.radians(-90), 0, 0))
-light("room_ambient", "AREA", (0, 1.0, 3.0), 45, "#FFE2B8", 4.0)
+light("room_ambient", "AREA", (0, 1.0, 3.0), 10 if args.toon else 45, "#C9C2E8" if args.toon else "#FFE2B8", 4.0)
 if args.studio or args.plan:
     light("st_red", "POINT", (SX - 0.9, 3.4, 2.1), 120, "#FF2A2A", 0.2)
     light("st_desk", "POINT", (SX + 0.4, 2.2, 1.5), 40, "#FFC27A", 0.2)
-    light("st_blind", "AREA", (SX + 0.9, 3.5, 1.6), 25, "#7D95E0", 1.2, rot=(math.radians(90), 0, 0))
+    light("st_blind", "AREA", (SX + 0.8, 3.5, 1.6), 30, "#7D95E0", 1.4, rot=(math.radians(90), 0, 0))
 
 world = bpy.data.worlds.new("world")
 scene.world = world
@@ -446,8 +440,12 @@ cam_d.dof.focus_object = focus
 scene.camera = cam
 
 # ------------------------------------------------------------------ toon conversion
+SOFT = {"wall", "ceiling", "floor", "st_wall", "st_panel", "st_floor", "wainscot"}
+DESAT = 0.15          # pull base colours 15% toward their grey: night, not candy
+
+
 def toonify(m):
-    """Swap a Principled material for flat 3-step cartoon shading (keeps emission)."""
+    """Flat 3-step night-time cartoon shading: cool dark shadows, muted colours, capped glow."""
     nt = m.node_tree
     bsdf = nt.nodes.get("Principled BSDF")
     out = nt.nodes.get("Material Output")
@@ -457,26 +455,36 @@ def toonify(m):
     diff = nt.nodes.new("ShaderNodeBsdfDiffuse")
     s2r = nt.nodes.new("ShaderNodeShaderToRGB")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.interpolation = "CONSTANT"
+    # big surfaces get a smooth ramp so point-light falloff does not draw rings on the walls
+    ramp.color_ramp.interpolation = "EASE" if m.name in SOFT else "CONSTANT"
     e = ramp.color_ramp.elements
-    e[0].position, e[0].color = 0.0, (0.28, 0.24, 0.30, 1)
-    e[1].position, e[1].color = 0.06, (0.62, 0.58, 0.60, 1)
-    e3 = e.new(0.22); e3.color = (1.0, 1.0, 1.0, 1)
+    e[0].position, e[0].color = 0.0, (0.05, 0.05, 0.09, 1)
+    e[1].position, e[1].color = 0.12, (0.22, 0.21, 0.29, 1)
+    e3 = e.new(0.50); e3.color = (0.64, 0.60, 0.58, 1)
+    sat = nt.nodes.new("ShaderNodeHueSaturation")
+    sat.inputs["Saturation"].default_value = 1.0 - DESAT
+    if base_link:
+        nt.links.new(base_link.from_socket, sat.inputs["Color"])
+    else:
+        sat.inputs["Color"].default_value = bsdf.inputs["Base Color"].default_value
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     mix.blend_type = "MULTIPLY"
     mix.inputs["Factor"].default_value = 1.0
-    if base_link:
-        nt.links.new(base_link.from_socket, mix.inputs["A"])
-    else:
-        mix.inputs["A"].default_value = bsdf.inputs["Base Color"].default_value
+    nt.links.new(sat.outputs["Color"], mix.inputs["A"])
     nt.links.new(diff.outputs["BSDF"], s2r.inputs["Shader"])
     nt.links.new(s2r.outputs["Color"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], mix.inputs["B"])
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(mix.outputs["Result"], em.inputs["Color"])
     strength = bsdf.inputs["Emission Strength"].default_value
-    if strength > 0:
+    if strength > 1.0:
+        # light sources (neon, lamps, ON AIR, dial): pure saturated colour, not shaded, not clipped
+        glow = nt.nodes.new("ShaderNodeEmission")
+        glow.inputs["Color"].default_value = bsdf.inputs["Emission Color"].default_value
+        glow.inputs["Strength"].default_value = 1.0
+        nt.links.new(glow.outputs["Emission"], out.inputs["Surface"])
+    elif strength > 0:
         glow = nt.nodes.new("ShaderNodeEmission")
         glow.inputs["Color"].default_value = bsdf.inputs["Emission Color"].default_value
         glow.inputs["Strength"].default_value = strength
@@ -486,7 +494,6 @@ def toonify(m):
         nt.links.new(add.outputs["Shader"], out.inputs["Surface"])
     else:
         nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
-
 
 if args.toon:
     for m in bpy.data.materials:
@@ -507,18 +514,22 @@ if args.toon:
     ls.linestyle.thickness = 2.2
     cam_d.dof.use_dof = False
 
-# ------------------------------------------------------------------ Walt as a 3D card in Booth Four
-if args.walt:
-    img = bpy.data.images.load(os.path.abspath(args.walt))
-    W_PX, H_PX = img.size
-    ph = 2.05                      # card height in m (sized so Walt reads at booth scale)
-    pw = ph * W_PX / H_PX
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(BX - 0.05, 3.40, 0.78 - ph * 0.25 + ph / 2),
+# ------------------------------------------------------------------ 2D character cards in the 3D sets
+_cards = None
+
+
+def add_card(name, png, x, y, z_bottom, height, tint="#FFFFFF"):
+    """A cut-out character as an unlit, alpha-blended plane facing the camera side (-y)."""
+    global _cards
+    img = bpy.data.images.load(os.path.abspath(png))
+    w_px, h_px = img.size
+    width = height * w_px / h_px
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(x, y, z_bottom + height / 2),
                                      rotation=(math.radians(90), 0, 0))
     card = bpy.context.active_object
-    card.name = "walt_card"
-    card.scale = (pw, ph, 1)
-    cm = bpy.data.materials.new("walt_card")
+    card.name = name
+    card.scale = (width, height, 1)
+    cm = bpy.data.materials.new(name)
     cm.use_nodes = True
     nt = cm.node_tree
     for n in list(nt.nodes):
@@ -528,28 +539,41 @@ if args.walt:
     em = nt.nodes.new("ShaderNodeEmission")
     tr = nt.nodes.new("ShaderNodeBsdfTransparent")
     mx = nt.nodes.new("ShaderNodeMixShader")
-    tint = nt.nodes.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
-    tint.inputs["Factor"].default_value = 1.0
-    tint.inputs["B"].default_value = hex_rgb("#F3DDBE")
-    nt.links.new(tex.outputs["Color"], tint.inputs["A"])
-    nt.links.new(tint.outputs["Result"], em.inputs["Color"])
+    tn = nt.nodes.new("ShaderNodeMix"); tn.data_type = "RGBA"; tn.blend_type = "MULTIPLY"
+    tn.inputs["Factor"].default_value = 1.0
+    tn.inputs["B"].default_value = hex_rgb(tint)
+    nt.links.new(tex.outputs["Color"], tn.inputs["A"])
+    nt.links.new(tn.outputs["Result"], em.inputs["Color"])
     nt.links.new(tex.outputs["Alpha"], mx.inputs["Fac"])
     nt.links.new(tr.outputs["BSDF"], mx.inputs[1])
     nt.links.new(em.outputs["Emission"], mx.inputs[2])
     nt.links.new(mx.outputs["Shader"], nt.nodes["Material Output"].inputs["Surface"])
     card.data.materials.append(cm)
     card.visible_shadow = False
-    # keep the card out of the freestyle outline pass (its edges would draw a frame)
-    cards = bpy.data.collections.new("cards")
-    col.children.link(cards)
+    # keep cards out of the freestyle outline pass (their edges would draw a frame)
+    if _cards is None:
+        _cards = bpy.data.collections.new("cards")
+        col.children.link(_cards)
+        if scene.render.use_freestyle:
+            ls = scene.view_layers[0].freestyle_settings.linesets[0]
+            ls.select_by_collection = True
+            ls.collection = _cards
+            ls.collection_negation = "EXCLUSIVE"
     for c in list(card.users_collection):
         c.objects.unlink(card)
-    cards.objects.link(card)
-    if scene.render.use_freestyle:
-        ls = scene.view_layers[0].freestyle_settings.linesets[0]
-        ls.select_by_collection = True
-        ls.collection = cards
-        ls.collection_negation = "EXCLUSIVE"
+    _cards.objects.link(card)
+    return card
+
+
+if args.walt:
+    # Walt in Booth Four; the table hides the lower quarter of the card
+    WALT_H = 2.05
+    add_card("walt_card", args.walt, BX - 0.05, 3.40, 0.78 - WALT_H * 0.25, WALT_H,
+             tint="#D9C2A3" if args.toon else "#F3DDBE")
+DALE_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "renders", "characters", "dale_silhouette.png")
+if (args.studio or args.plan) and os.path.exists(DALE_PNG):
+    # Dale: pure silhouette against the lit blinds, mic in front of his face
+    add_card("dale_card", DALE_PNG, SX + 0.78, 3.40, 0.42, 1.30)
 
 # ------------------------------------------------------------------ render settings
 engine = args.engine or ("BLENDER_EEVEE" if args.toon else "CYCLES")

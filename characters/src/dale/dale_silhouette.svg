@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <!-- Dale Whitaker at the mic, seen from the studio door: a pure silhouette (no face, ever) -->
+  <g fill="#0b080c">
+    <!-- torso and shoulders, slightly hunched toward the mic -->
+    <path d="M150 800 L150 560 Q150 455 245 430 L355 430 Q455 455 462 560 L470 800 Z"/>
+    <!-- neck -->
+    <rect x="272" y="360" width="62" height="90" rx="20"/>
+    <!-- head, tilted a little forward -->
+    <ellipse cx="300" cy="300" rx="82" ry="96" transform="rotate(-8 300 300)"/>
+    <!-- nose bump in profile toward the mic (left) -->
+    <path d="M222 300 Q200 318 222 334 Z"/>
+    <!-- headphone band -->
+    <path d="M206 290 Q205 170 305 172 Q402 174 396 290" fill="none" stroke="#0b080c" stroke-width="22" stroke-linecap="round"/>
+    <!-- ear cups -->
+    <rect x="186" y="262" width="44" height="78" rx="18"/>
+    <rect x="370" y="262" width="44" height="78" rx="18"/>
+    <!-- cable -->
+    <path d="M392 340 Q420 420 400 470" fill="none" stroke="#0b080c" stroke-width="8"/>
+    <!-- arm reaching to the fader -->
+    <path d="M170 560 Q120 640 160 700 L210 700 Q190 650 220 590 Z"/>
+    <!-- mic on its arm, in front of his face -->
+    <rect x="96" y="268" width="50" height="104" rx="24"/>
+    <path d="M121 372 L121 420 L60 500" fill="none" stroke="#0b080c" stroke-width="12" stroke-linecap="round"/>
+  </g>
+</svg>
