@@ -60,6 +60,47 @@ export function fadeAt(plan, t) {
 
 export const activeAt = (list, t) => (list || []).find((c) => t >= c.t0 && t < c.t1) || null;
 
+// numeric track [{t, v}] or vector track [{t, pos}] with eased spans
+function track(keys, t, field) {
+  if (!keys || !keys.length) return null;
+  const val = (k) => k[field];
+  if (t <= keys[0].t) return val(keys[0]);
+  for (let i = 0; i < keys.length - 1; i++) {
+    if (t <= keys[i + 1].t) {
+      const u = (keys[i + 1].ease === "linear" ? (x) => x : smooth)((t - keys[i].t) / (keys[i + 1].t - keys[i].t));
+      const a = val(keys[i]), b = val(keys[i + 1]);
+      return Array.isArray(a) ? a.map((x, j) => lerp(x, b[j], u)) : lerp(a, b, u);
+    }
+  }
+  return val(keys[keys.length - 1]);
+}
+
+export function cardsAt(plan, t) {
+  const out = {};
+  for (const c of plan.cards || []) {
+    if ((c.show || []).some(([a, b]) => t >= a && t < b)) out[c.name] = track(c.track, t, "pos");
+  }
+  return out;
+}
+
+export function animAt(plan, t) {
+  const out = {};
+  for (const [key, keys] of Object.entries(plan.anim || {})) out[key] = track(keys, t, "v");
+  for (const s of plan.shake || []) {
+    if (t >= s.t0 && t < s.t1) {
+      const k = Math.floor(t * 60);  // jitter at 60 Hz, deterministic
+      const r = (n) => (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
+      out[s.key] = [r(1) * s.amp, r(2) * s.amp * 0.5, Math.abs(r(3)) * s.amp];
+    }
+  }
+  return out;
+}
+
+export const hiddenAt = (plan, t) => (plan.hidden || []).filter((h) => t >= h.t0 && t < h.t1).map((h) => h.object);
+
+export const overlaysAt = (plan, t) =>
+  (plan.overlays || []).filter((o) => t >= o.t0 && t < o.t1).map((o) => ({ ...o, age: +(t - o.t0).toFixed(4) }));
+
 export function bake(plan) {
   const n = Math.round(plan.duration * plan.fps);
   const frames = [];
@@ -78,9 +119,14 @@ export function bake(plan) {
       caption: cap ? { text: cap.text, age: +(t - cap.t0).toFixed(4) } : null,
       title: title ? { text: title.text, y: title.y ?? 0.12, age: +(t - title.t0).toFixed(4) } : null,
       segment: cam.segment,
+      anim: animAt(plan, t),
+      hidden: hiddenAt(plan, t),
+      cards: cardsAt(plan, t),
+      overlays: overlaysAt(plan, t),
     });
   }
-  return { name: plan.name, fps: plan.fps, width: 1080, height: 1920, frames };
+  const cards = (plan.cards || []).map(({ name, png, height, rot_z, tint, flip }) => ({ name, png, height, rot_z, tint, flip }));
+  return { name: plan.name, fps: plan.fps, width: 1080, height: 1920, cards, frames };
 }
 
 export const vfovDeg = (lens) => (2 * Math.atan(SENSOR_MM / 2 / lens) * 180) / Math.PI;

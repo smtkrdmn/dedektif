@@ -19,7 +19,7 @@
 <div id="bar"><button id="play">Play</button><input id="t" type="range" min="0" max="10" step="0.0417" value="0"><span id="tl"></span></div>
 <script type="module">
 import * as THREE from "three";
-import { cameraAt, clockAt, fadeAt, vfovDeg } from "./plan.js";
+import { cameraAt, clockAt, fadeAt, vfovDeg, cardsAt, animAt } from "./plan.js";
 
 const q = new URLSearchParams(location.search);
 const shot = q.get("shot") || "p1_open10";
@@ -62,10 +62,25 @@ for (const l of layout.lights) {
   scene.add(p);
 }
 
-// Walt card: the real cutout, so framing matches the final render
+// Character cards from the plan (fallback: the old single Walt card from layout.json)
+const loader = new THREE.TextureLoader();
+const cardMeshes = {};
+for (const cd of plan.cards || []) {
+  const tex = await loader.loadAsync("../" + cd.png);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const h = cd.height, w = (h * tex.image.width) / tex.image.height;
+  const g = new THREE.PlaneGeometry(w, h);
+  g.translate(0, h / 2, 0);                       // pivot at the bottom edge, like Blender
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+  m.rotation.set(Math.PI / 2, 0, ((cd.rot_z || 0) * Math.PI) / 180, "ZXY");
+  if (cd.flip) m.scale.x = -1;
+  m.visible = false;
+  scene.add(m);
+  cardMeshes[cd.name] = m;
+}
 const card = layout.boxes.find((b) => b.name === "walt_card");
-if (card) {
-  const tex = await new THREE.TextureLoader().loadAsync("../renders/characters/walt_layer_booth_seated.png");
+if (card && !(plan.cards || []).length) {
+  const tex = await loader.loadAsync("../renders/characters/walt_layer_booth_seated.png");
   tex.colorSpace = THREE.SRGBColorSpace;
   const w = card.max[0] - card.min[0], h = card.max[2] - card.min[2];
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
@@ -74,6 +89,9 @@ if (card) {
   m.rotation.x = Math.PI / 2;
   scene.add(m);
 }
+// train boxes were exported parked at x = -40
+const TRAIN_PARK = -40;
+const trainMeshes = Object.entries(byName).filter(([n]) => n.startsWith("train_")).map(([, m]) => [m, m.position.x]);
 
 // Clock hands as thin boxes we can rotate (mirrors set_clock in diner.py)
 const CLX = 1.45, CLZ = 2.3, HANDY = 4.0 - 0.18;
@@ -107,6 +125,14 @@ function renderAt(t) {
   cam.updateProjectionMatrix();
   const clk = clockAt(plan, t);
   if (clk != null) setClock(clk);
+  const cs = cardsAt(plan, t);
+  for (const [n, m] of Object.entries(cardMeshes)) {
+    m.visible = !!cs[n];
+    if (cs[n]) m.position.set(...cs[n]);
+  }
+  const an = animAt(plan, t);
+  const tx = an.train_x ?? TRAIN_PARK;
+  for (const [m, x0] of trainMeshes) m.position.x = x0 + (tx - TRAIN_PARK);
   renderer.render(scene, cam);
   fadeEl.style.opacity = capture ? 0 : 1 - fadeAt(plan, t);
   const hh = Math.floor(clk / 60), mm = Math.floor(clk % 60);

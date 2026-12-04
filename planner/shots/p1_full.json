@@ -1,0 +1,1469 @@
+{
+  "name": "p1_full",
+  "about": "Dead Air Part 1, full Short (~64 s). No hard cuts: diner -> radio grille -> studio -> back; studio dip for Nora's card.",
+  "fps": 24,
+  "duration": 64.0,
+  "segments": [
+    {
+      "label": "S01 radio, counter",
+      "t0": 0.0,
+      "t1": 4.4,
+      "keys": [
+        {
+          "t": 0.0,
+          "pos": [
+            0.98,
+            1.35,
+            1.42
+          ],
+          "target": [
+            1.3,
+            3.6,
+            1.72
+          ],
+          "lens": 30
+        },
+        {
+          "t": 2.4,
+          "pos": [
+            0.92,
+            1.85,
+            1.32
+          ],
+          "target": [
+            1.38,
+            3.2,
+            1.45
+          ],
+          "lens": 32
+        },
+        {
+          "t": 3.6,
+          "pos": [
+            0.98,
+            2.42,
+            1.22
+          ],
+          "target": [
+            1.5,
+            2.6,
+            1.2
+          ],
+          "lens": 38
+        },
+        {
+          "t": 4.4,
+          "pos": [
+            1.29,
+            2.61,
+            1.2
+          ],
+          "target": [
+            1.6,
+            2.61,
+            1.2
+          ],
+          "lens": 40
+        }
+      ]
+    },
+    {
+      "label": "S02 WHFR studio",
+      "t0": 4.4,
+      "t1": 7.4,
+      "keys": [
+        {
+          "t": 4.4,
+          "pos": [
+            30.2,
+            -1.05,
+            1.7
+          ],
+          "target": [
+            30.6,
+            3.0,
+            1.25
+          ],
+          "lens": 22
+        },
+        {
+          "t": 7.4,
+          "pos": [
+            30.45,
+            0.95,
+            1.42
+          ],
+          "target": [
+            30.75,
+            3.0,
+            1.3
+          ],
+          "lens": 26
+        }
+      ]
+    },
+    {
+      "label": "Diner, one continuous move: booth, two-shot, Cal, train, radio, phone",
+      "t0": 7.4,
+      "t1": 46.5,
+      "keys": [
+        {
+          "t": 7.4,
+          "pos": [
+            1.29,
+            2.61,
+            1.2
+          ],
+          "target": [
+            1.6,
+            2.61,
+            1.2
+          ],
+          "lens": 40
+        },
+        {
+          "t": 8.3,
+          "pos": [
+            0.8,
+            2.15,
+            1.55
+          ],
+          "target": [
+            1.45,
+            3.9,
+            2.15
+          ],
+          "lens": 32
+        },
+        {
+          "t": 9.1,
+          "pos": [
+            0.45,
+            1.75,
+            1.45
+          ],
+          "target": [
+            1.1,
+            3.9,
+            1.9
+          ],
+          "lens": 28
+        },
+        {
+          "t": 9.55,
+          "pos": [
+            -0.12,
+            0.78,
+            1.33
+          ],
+          "target": [
+            -0.6,
+            3.5,
+            1.25
+          ],
+          "lens": 24
+        },
+        {
+          "t": 10.0,
+          "pos": [
+            -0.14,
+            0.92,
+            1.32
+          ],
+          "target": [
+            -0.62,
+            3.5,
+            1.25
+          ],
+          "lens": 25
+        },
+        {
+          "t": 13.6,
+          "pos": [
+            -0.2,
+            1.45,
+            1.32
+          ],
+          "target": [
+            -0.66,
+            3.5,
+            1.3
+          ],
+          "lens": 28
+        },
+        {
+          "t": 14.5,
+          "pos": [
+            -0.35,
+            0.55,
+            1.45
+          ],
+          "target": [
+            -0.3,
+            3.3,
+            1.35
+          ],
+          "lens": 22
+        },
+        {
+          "t": 19.6,
+          "pos": [
+            -0.33,
+            0.75,
+            1.44
+          ],
+          "target": [
+            -0.3,
+            3.3,
+            1.35
+          ],
+          "lens": 23
+        },
+        {
+          "t": 20.4,
+          "pos": [
+            -0.6,
+            -0.4,
+            1.5
+          ],
+          "target": [
+            0.1,
+            3.0,
+            1.2
+          ],
+          "lens": 22
+        },
+        {
+          "t": 25.8,
+          "pos": [
+            -0.55,
+            -0.1,
+            1.48
+          ],
+          "target": [
+            0.1,
+            3.0,
+            1.2
+          ],
+          "lens": 23
+        },
+        {
+          "t": 26.6,
+          "pos": [
+            -0.7,
+            1.1,
+            1.55
+          ],
+          "target": [
+            -0.4,
+            4.6,
+            1.6
+          ],
+          "lens": 22
+        },
+        {
+          "t": 31.0,
+          "pos": [
+            -0.7,
+            1.7,
+            1.45
+          ],
+          "target": [
+            -0.7,
+            3.8,
+            1.45
+          ],
+          "lens": 26
+        },
+        {
+          "t": 33.6,
+          "pos": [
+            -0.76,
+            2.15,
+            1.36
+          ],
+          "target": [
+            -0.8,
+            3.5,
+            1.34
+          ],
+          "lens": 30
+        },
+        {
+          "t": 34.6,
+          "pos": [
+            0.95,
+            2.3,
+            1.24
+          ],
+          "target": [
+            1.43,
+            2.62,
+            1.22
+          ],
+          "lens": 36
+        },
+        {
+          "t": 38.0,
+          "pos": [
+            1.02,
+            2.38,
+            1.22
+          ],
+          "target": [
+            1.43,
+            2.62,
+            1.2
+          ],
+          "lens": 38
+        },
+        {
+          "t": 38.9,
+          "pos": [
+            -0.6,
+            1.9,
+            1.36
+          ],
+          "target": [
+            -0.8,
+            3.5,
+            1.36
+          ],
+          "lens": 30
+        },
+        {
+          "t": 44.6,
+          "pos": [
+            -0.66,
+            2.2,
+            1.36
+          ],
+          "target": [
+            -0.8,
+            3.5,
+            1.36
+          ],
+          "lens": 32
+        },
+        {
+          "t": 45.6,
+          "pos": [
+            -0.9,
+            0.9,
+            1.4
+          ],
+          "target": [
+            0.68,
+            2.3,
+            1.1
+          ],
+          "lens": 26
+        },
+        {
+          "t": 46.5,
+          "pos": [
+            -0.75,
+            1.15,
+            1.38
+          ],
+          "target": [
+            0.68,
+            2.3,
+            1.1
+          ],
+          "lens": 28
+        }
+      ]
+    },
+    {
+      "label": "S09 studio, Nora's card",
+      "t0": 46.5,
+      "t1": 50.5,
+      "keys": [
+        {
+          "t": 46.5,
+          "pos": [
+            30.2,
+            -1.05,
+            1.7
+          ],
+          "target": [
+            30.6,
+            3.0,
+            1.25
+          ],
+          "lens": 22
+        },
+        {
+          "t": 50.5,
+          "pos": [
+            30.35,
+            0.1,
+            1.55
+          ],
+          "target": [
+            30.7,
+            3.0,
+            1.3
+          ],
+          "lens": 24
+        }
+      ]
+    },
+    {
+      "label": "S10 Walt to camera",
+      "t0": 50.5,
+      "t1": 64.0,
+      "keys": [
+        {
+          "t": 50.5,
+          "pos": [
+            -0.76,
+            1.8,
+            1.38
+          ],
+          "target": [
+            -0.8,
+            3.5,
+            1.32
+          ],
+          "lens": 28
+        },
+        {
+          "t": 64.0,
+          "pos": [
+            -0.78,
+            2.35,
+            1.34
+          ],
+          "target": [
+            -0.8,
+            3.5,
+            1.32
+          ],
+          "lens": 30
+        }
+      ]
+    }
+  ],
+  "clock": [
+    {
+      "t": 0.0,
+      "time": "11:51"
+    },
+    {
+      "t": 1.9,
+      "time": "11:51"
+    },
+    {
+      "t": 2.15,
+      "time": "11:52"
+    },
+    {
+      "t": 7.9,
+      "time": "11:52"
+    },
+    {
+      "t": 9.2,
+      "time": "11:40"
+    },
+    {
+      "t": 19.6,
+      "time": "11:40"
+    },
+    {
+      "t": 20.3,
+      "time": "11:49"
+    },
+    {
+      "t": 25.9,
+      "time": "11:49"
+    },
+    {
+      "t": 26.2,
+      "time": "11:50"
+    },
+    {
+      "t": 34.0,
+      "time": "11:50"
+    },
+    {
+      "t": 34.5,
+      "time": "11:52"
+    },
+    {
+      "t": 38.3,
+      "time": "11:52"
+    },
+    {
+      "t": 39.2,
+      "time": "12:02"
+    }
+  ],
+  "fades": [
+    {
+      "t0": 4.15,
+      "t1": 4.4,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "t0": 4.4,
+      "t1": 4.75,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "t0": 7.1,
+      "t1": 7.4,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "t0": 7.4,
+      "t1": 7.7,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "t0": 46.2,
+      "t1": 46.5,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "t0": 46.5,
+      "t1": 46.8,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "t0": 50.2,
+      "t1": 50.5,
+      "from": 1,
+      "to": 0
+    },
+    {
+      "t0": 50.5,
+      "t1": 50.8,
+      "from": 0,
+      "to": 1
+    }
+  ],
+  "cards": [
+    {
+      "name": "walt_rest_neutral",
+      "png": "renders/characters/walt/walt_layer_booth_rest_neutral.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          7.4,
+          14.0
+        ]
+      ]
+    },
+    {
+      "name": "walt_rest_dry",
+      "png": "renders/characters/walt/walt_layer_booth_rest_dry.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          14.0,
+          20.0
+        ]
+      ]
+    },
+    {
+      "name": "walt_sip_skeptical",
+      "png": "renders/characters/walt/walt_layer_booth_sip_skeptical.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          20.0,
+          26.0
+        ]
+      ]
+    },
+    {
+      "name": "walt_rest_noticing",
+      "png": "renders/characters/walt/walt_layer_booth_rest_noticing.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          26.0,
+          38.5
+        ]
+      ]
+    },
+    {
+      "name": "walt_phone_soft",
+      "png": "renders/characters/walt/walt_layer_booth_phone_soft.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          38.5,
+          46.5
+        ]
+      ]
+    },
+    {
+      "name": "walt_camera_stern",
+      "png": "renders/characters/walt/walt_layer_booth_camera_stern.png",
+      "height": 2.05,
+      "rot_z": 0,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            -0.8,
+            3.4,
+            0.2625
+          ]
+        }
+      ],
+      "show": [
+        [
+          50.5,
+          64.0
+        ]
+      ]
+    },
+    {
+      "name": "rosie_point",
+      "png": "renders/characters/cast/rosie_point_up_warm.png",
+      "height": 2.2,
+      "rot_z": -10,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            0.15,
+            3.0,
+            0.0
+          ]
+        }
+      ],
+      "show": [
+        [
+          14.0,
+          20.0
+        ]
+      ],
+      "flip": true
+    },
+    {
+      "name": "cal_wave",
+      "png": "renders/characters/cast/cal_wave_bright.png",
+      "height": 2.2,
+      "rot_z": -21,
+      "track": [
+        {
+          "t": 20.3,
+          "pos": [
+            0.75,
+            3.7,
+            0.0
+          ]
+        },
+        {
+          "t": 22.3,
+          "pos": [
+            0.62,
+            2.35,
+            0.0
+          ],
+          "ease": "linear"
+        }
+      ],
+      "show": [
+        [
+          20.3,
+          22.4
+        ]
+      ]
+    },
+    {
+      "name": "cal_sit",
+      "png": "renders/characters/cast/cal_sit_bright.png",
+      "height": 2.2,
+      "rot_z": -25,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            0.68,
+            2.36,
+            0.33
+          ]
+        }
+      ],
+      "show": [
+        [
+          22.4,
+          38.5
+        ]
+      ]
+    },
+    {
+      "name": "cal_sit_cup",
+      "png": "renders/characters/cast/cal_sit_cup_tense.png",
+      "height": 2.2,
+      "rot_z": -48,
+      "track": [
+        {
+          "t": 0,
+          "pos": [
+            0.68,
+            2.36,
+            0.33
+          ]
+        }
+      ],
+      "show": [
+        [
+          38.5,
+          47.0
+        ]
+      ]
+    }
+  ],
+  "anim": {
+    "door_open": [
+      {
+        "t": 0,
+        "v": 0
+      },
+      {
+        "t": 20.0,
+        "v": 0
+      },
+      {
+        "t": 20.5,
+        "v": 75
+      },
+      {
+        "t": 21.6,
+        "v": 75
+      },
+      {
+        "t": 22.3,
+        "v": 0
+      }
+    ],
+    "bell_swing": [
+      {
+        "t": 0,
+        "v": 0
+      },
+      {
+        "t": 20.1,
+        "v": 0
+      },
+      {
+        "t": 20.25,
+        "v": 25
+      },
+      {
+        "t": 20.45,
+        "v": -18
+      },
+      {
+        "t": 20.65,
+        "v": 12
+      },
+      {
+        "t": 20.85,
+        "v": -6
+      },
+      {
+        "t": 21.1,
+        "v": 0
+      }
+    ],
+    "train_x": [
+      {
+        "t": 0,
+        "v": -40
+      },
+      {
+        "t": 26.2,
+        "v": -30
+      },
+      {
+        "t": 33.0,
+        "v": 30,
+        "ease": "linear"
+      },
+      {
+        "t": 33.01,
+        "v": 40
+      }
+    ]
+  },
+  "shake": [
+    {
+      "key": "mug_shake",
+      "t0": 26.6,
+      "t1": 31.4,
+      "amp": 0.006
+    }
+  ],
+  "hidden": [
+    {
+      "object": "radio_dial",
+      "t0": 34.6,
+      "t1": 64.0
+    }
+  ],
+  "overlays": [
+    {
+      "t0": 22.6,
+      "t1": 25.6,
+      "kind": "label",
+      "text": "CAL DUFFY",
+      "sub": "afternoon host",
+      "side": "right",
+      "y": 0.6
+    },
+    {
+      "t0": 26.3,
+      "t1": 28.0,
+      "kind": "tag",
+      "text": "[TRAIN HORN]"
+    },
+    {
+      "t0": 27.0,
+      "t1": 33.6,
+      "kind": "waveforms",
+      "mode": "train"
+    },
+    {
+      "t0": 34.6,
+      "t1": 38.3,
+      "kind": "waveforms",
+      "mode": "flat"
+    },
+    {
+      "t0": 38.9,
+      "t1": 40.6,
+      "kind": "phone",
+      "text": "CHIEF",
+      "x": 0.19,
+      "y": 0.22
+    },
+    {
+      "t0": 46.7,
+      "t1": 50.3,
+      "kind": "suspect",
+      "png": "renders/characters/cast/nora_stand.png",
+      "name": "NORA FENN",
+      "role": "Producer",
+      "line": "Found the body"
+    },
+    {
+      "t0": 56.0,
+      "t1": 64.0,
+      "kind": "vote",
+      "a": "NORA",
+      "b": "THE TAPE"
+    }
+  ],
+  "titles": [
+    {
+      "t0": 9.3,
+      "t1": 10.0,
+      "text": "DEAD AIR \u00b7 PART 1",
+      "y": 0.86
+    },
+    {
+      "t0": 35.2,
+      "t1": 38.0,
+      "text": "DEAD AIR",
+      "y": 0.18
+    }
+  ],
+  "voice_speed": 1.2,
+  "narration": [
+    {
+      "t": 0.15,
+      "voice": "am_michael",
+      "say": "At eleven fifty-two, the whole town heard Dale Whitaker on the radio.",
+      "chunks": [
+        "At *11:52*,",
+        "the whole town",
+        "heard Dale Whitaker",
+        "on the radio."
+      ]
+    },
+    {
+      "t": 4.6,
+      "voice": "am_michael",
+      "say": "But at eleven forty-five, he was already dead.",
+      "chunks": [
+        "But at *11:45*,",
+        "he was already",
+        "*dead.*"
+      ]
+    },
+    {
+      "t": 7.8,
+      "voice": "am_michael",
+      "say": "Twelve minutes earlier.",
+      "chunks": [
+        "Twelve minutes",
+        "earlier."
+      ]
+    },
+    {
+      "t": 9.9,
+      "voice": "am_michael",
+      "say": "Every Friday, retired detective Walt Penny listened to his old friend's show.",
+      "chunks": [
+        "Every Friday,",
+        "retired detective",
+        "*Walt Penny*",
+        "listened to his",
+        "old friend's show."
+      ]
+    },
+    {
+      "t": 14.5,
+      "voice": "af_sarah",
+      "speed": 1.1,
+      "say": "Ten minutes, Walt. Then Dale says it.",
+      "chunks": [
+        "Ten minutes, Walt.",
+        "Then Dale says it."
+      ]
+    },
+    {
+      "t": 16.9,
+      "voice": "am_fenrir",
+      "speed": 1.0,
+      "say": "There's my eleven fifty. Twenty years. Never missed once.",
+      "chunks": [
+        "\u201cThere's my *11:50*.\u201d",
+        "Twenty years.",
+        "Never missed once."
+      ]
+    },
+    {
+      "t": 22.6,
+      "voice": "am_puck",
+      "speed": 1.15,
+      "say": "Walt! Dale's on fire tonight, huh?",
+      "chunks": [
+        "Walt!",
+        "Dale's on fire tonight,",
+        "huh?"
+      ]
+    },
+    {
+      "t": 25.0,
+      "voice": "am_fenrir",
+      "speed": 1.0,
+      "say": "Is he?",
+      "chunks": [
+        "Is he?"
+      ]
+    },
+    {
+      "t": 27.6,
+      "voice": "am_onyx",
+      "speed": 1.05,
+      "fx": "radio",
+      "say": "You're on the Owl's Line, hon. Go ahead.",
+      "chunks": [
+        "You're on the Owl's Line, hon.",
+        "Go ahead."
+      ]
+    },
+    {
+      "t": 30.3,
+      "voice": "am_michael",
+      "say": "The train went by. Dale didn't say a word.",
+      "chunks": [
+        "The train went by.",
+        "Dale didn't say",
+        "*a word.*"
+      ]
+    },
+    {
+      "t": 33.0,
+      "voice": "am_fenrir",
+      "speed": 1.0,
+      "say": "Huh.",
+      "chunks": [
+        "Huh."
+      ]
+    },
+    {
+      "t": 36.0,
+      "voice": "am_michael",
+      "say": "Then the radio went quiet.",
+      "chunks": [
+        "Then the radio",
+        "went quiet."
+      ]
+    },
+    {
+      "t": 40.6,
+      "voice": "af_bella",
+      "speed": 1.1,
+      "fx": "phone",
+      "say": "Walt. It's Dale. He's gone. His producer, Nora, found him. And Walt? He was about to fire her.",
+      "chunks": [
+        "Walt. It's Dale.",
+        "He's gone.",
+        "His producer, *Nora*,",
+        "found him.",
+        "And Walt?",
+        "He was about to",
+        "*fire her.*"
+      ]
+    },
+    {
+      "t": 50.8,
+      "voice": "am_fenrir",
+      "speed": 1.05,
+      "say": "Dale was on the air till eleven fifty-two. Something about that doesn't sit right. So where do we start, kid? Nora, or the tape of the last broadcast? Comment A or B. Your move, detective.",
+      "chunks": [
+        "Dale was on the air",
+        "till *11:52*.",
+        "Something about that",
+        "doesn't sit right.",
+        "So where do we start, kid?",
+        "*Nora*,",
+        "or the *tape*",
+        "of the last broadcast?",
+        "Comment *A* or *B*.",
+        "Your move, detective."
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "t": 0.0,
+      "kind": "radio",
+      "dur": 4.4
+    },
+    {
+      "t": 2.05,
+      "kind": "tick"
+    },
+    {
+      "t": 3.9,
+      "kind": "whoosh_in",
+      "dur": 0.6
+    },
+    {
+      "t": 4.4,
+      "kind": "studio",
+      "dur": 3.0
+    },
+    {
+      "t": 6.9,
+      "kind": "sting"
+    },
+    {
+      "t": 7.1,
+      "kind": "whoosh_out",
+      "dur": 0.6
+    },
+    {
+      "t": 7.9,
+      "kind": "rewind",
+      "dur": 1.3
+    },
+    {
+      "t": 9.3,
+      "kind": "title_hit"
+    },
+    {
+      "t": 0.0,
+      "kind": "room",
+      "dur": 4.4
+    },
+    {
+      "t": 7.4,
+      "kind": "room",
+      "dur": 39.1
+    },
+    {
+      "t": 7.4,
+      "kind": "radio",
+      "dur": 27.2
+    },
+    {
+      "t": 20.1,
+      "kind": "bell"
+    },
+    {
+      "t": 26.0,
+      "kind": "train",
+      "dur": 7.2
+    },
+    {
+      "t": 26.3,
+      "kind": "horn",
+      "dur": 1.7
+    },
+    {
+      "t": 26.8,
+      "kind": "rattle",
+      "dur": 4.4
+    },
+    {
+      "t": 34.6,
+      "kind": "cut"
+    },
+    {
+      "t": 34.6,
+      "kind": "hum",
+      "dur": 3.8
+    },
+    {
+      "t": 38.4,
+      "kind": "rewind",
+      "dur": 0.8
+    },
+    {
+      "t": 38.9,
+      "kind": "ring",
+      "dur": 1.6
+    },
+    {
+      "t": 45.9,
+      "kind": "sting"
+    },
+    {
+      "t": 46.0,
+      "kind": "whoosh_in",
+      "dur": 0.6
+    },
+    {
+      "t": 46.5,
+      "kind": "studio",
+      "dur": 4.0
+    },
+    {
+      "t": 46.7,
+      "kind": "title_hit"
+    },
+    {
+      "t": 50.2,
+      "kind": "whoosh_out",
+      "dur": 0.6
+    },
+    {
+      "t": 50.5,
+      "kind": "room",
+      "dur": 13.5
+    },
+    {
+      "t": 56.0,
+      "kind": "title_hit"
+    },
+    {
+      "t": 35.2,
+      "kind": "title_hit"
+    }
+  ],
+  "captions": [
+    {
+      "t0": 0.15,
+      "t1": 1.214,
+      "text": "At *11:52*,"
+    },
+    {
+      "t0": 1.214,
+      "t1": 2.066,
+      "text": "the whole town"
+    },
+    {
+      "t0": 2.066,
+      "t1": 3.343,
+      "text": "heard Dale Whitaker"
+    },
+    {
+      "t0": 3.343,
+      "t1": 4.6,
+      "text": "on the radio."
+    },
+    {
+      "t0": 4.6,
+      "t1": 5.88,
+      "text": "But at *11:45*,"
+    },
+    {
+      "t0": 5.88,
+      "t1": 6.947,
+      "text": "he was already"
+    },
+    {
+      "t0": 6.947,
+      "t1": 7.8,
+      "text": "*dead.*"
+    },
+    {
+      "t0": 7.8,
+      "t1": 8.683,
+      "text": "Twelve minutes"
+    },
+    {
+      "t0": 8.683,
+      "t1": 9.636,
+      "text": "earlier."
+    },
+    {
+      "t0": 9.9,
+      "t1": 10.855,
+      "text": "Every Friday,"
+    },
+    {
+      "t0": 10.855,
+      "t1": 12.191,
+      "text": "retired detective"
+    },
+    {
+      "t0": 12.191,
+      "t1": 12.764,
+      "text": "*Walt Penny*"
+    },
+    {
+      "t0": 12.764,
+      "t1": 13.719,
+      "text": "listened to his"
+    },
+    {
+      "t0": 13.719,
+      "t1": 14.5,
+      "text": "old friend's show."
+    },
+    {
+      "t0": 14.5,
+      "t1": 15.567,
+      "text": "Ten minutes, Walt."
+    },
+    {
+      "t0": 15.567,
+      "t1": 16.9,
+      "text": "Then Dale says it."
+    },
+    {
+      "t0": 16.9,
+      "t1": 18.281,
+      "text": "\u201cThere's my *11:50*.\u201d"
+    },
+    {
+      "t0": 18.281,
+      "t1": 18.873,
+      "text": "Twenty years."
+    },
+    {
+      "t0": 18.873,
+      "t1": 20.657,
+      "text": "Never missed once."
+    },
+    {
+      "t0": 22.6,
+      "t1": 22.772,
+      "text": "Walt!"
+    },
+    {
+      "t0": 22.772,
+      "t1": 23.976,
+      "text": "Dale's on fire tonight,"
+    },
+    {
+      "t0": 23.976,
+      "t1": 24.749,
+      "text": "huh?"
+    },
+    {
+      "t0": 25.0,
+      "t1": 26.218,
+      "text": "Is he?"
+    },
+    {
+      "t0": 27.6,
+      "t1": 29.196,
+      "text": "You're on the Owl's Line, hon."
+    },
+    {
+      "t0": 29.196,
+      "t1": 30.3,
+      "text": "Go ahead."
+    },
+    {
+      "t0": 30.3,
+      "t1": 31.33,
+      "text": "The train went by."
+    },
+    {
+      "t0": 31.33,
+      "t1": 32.359,
+      "text": "Dale didn't say"
+    },
+    {
+      "t0": 32.359,
+      "t1": 33.0,
+      "text": "*a word.*"
+    },
+    {
+      "t0": 33.0,
+      "t1": 34.091,
+      "text": "Huh."
+    },
+    {
+      "t0": 36.0,
+      "t1": 36.955,
+      "text": "Then the radio"
+    },
+    {
+      "t0": 36.955,
+      "t1": 38.032,
+      "text": "went quiet."
+    },
+    {
+      "t0": 40.6,
+      "t1": 41.528,
+      "text": "Walt. It's Dale."
+    },
+    {
+      "t0": 41.528,
+      "t1": 42.225,
+      "text": "He's gone."
+    },
+    {
+      "t0": 42.225,
+      "t1": 43.617,
+      "text": "His producer, *Nora*,"
+    },
+    {
+      "t0": 43.617,
+      "t1": 44.082,
+      "text": "found him."
+    },
+    {
+      "t0": 44.082,
+      "t1": 44.546,
+      "text": "And Walt?"
+    },
+    {
+      "t0": 44.546,
+      "t1": 45.706,
+      "text": "He was about to"
+    },
+    {
+      "t0": 45.706,
+      "t1": 47.003,
+      "text": "*fire her.*"
+    },
+    {
+      "t0": 50.8,
+      "t1": 52.22,
+      "text": "Dale was on the air"
+    },
+    {
+      "t0": 52.22,
+      "t1": 53.404,
+      "text": "till *11:52*."
+    },
+    {
+      "t0": 53.404,
+      "t1": 54.824,
+      "text": "Something about that"
+    },
+    {
+      "t0": 54.824,
+      "t1": 55.534,
+      "text": "doesn't sit right."
+    },
+    {
+      "t0": 55.534,
+      "t1": 57.19,
+      "text": "So where do we start, kid?"
+    },
+    {
+      "t0": 57.19,
+      "t1": 57.664,
+      "text": "*Nora*,"
+    },
+    {
+      "t0": 57.664,
+      "t1": 58.611,
+      "text": "or the *tape*"
+    },
+    {
+      "t0": 58.611,
+      "t1": 59.794,
+      "text": "of the last broadcast?"
+    },
+    {
+      "t0": 59.794,
+      "t1": 60.741,
+      "text": "Comment *A* or *B*."
+    },
+    {
+      "t0": 60.741,
+      "t1": 62.998,
+      "text": "Your move, detective."
+    }
+  ]
+}

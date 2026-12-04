@@ -46,6 +46,26 @@ def highpass(x, cutoff):
     return x - lowpass(x, cutoff)
 
 
+def bandpass(x, lo, hi):
+    """Brick-wall band filter in the frequency domain (fine for whole clips)."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    X[(f < lo) | (f > hi)] = 0
+    return np.fft.irfft(X, len(x))
+
+
+def voice_fx(a, kind):
+    """radio: AM speaker (300-3400 Hz, soft saturation). phone: narrow handset band, a bit harder."""
+    if kind == "radio":
+        y = bandpass(a, 300, 3400)
+        y = np.tanh(2.2 * y / (np.abs(y).max() + 1e-9)) * 0.8 * np.abs(a).max()
+        return y + 0.004 * bandpass(rng.standard_normal(len(a)), 900, 3500)
+    if kind == "phone":
+        y = bandpass(a, 450, 2900)
+        return np.tanh(3.0 * y / (np.abs(y).max() + 1e-9)) * 0.75 * np.abs(a).max()
+    return a
+
+
 def brown(n):
     b = np.cumsum(rng.standard_normal(n))
     b -= lowpass(b, 0.5)
@@ -100,6 +120,56 @@ def sfx(kind, dur=1.0):
         n = int(1.4 * SR)
         t = np.arange(n) / SR
         return 0.35 * np.sin(2 * np.pi * 48 * t) * np.exp(-t / 0.35)
+    if kind == "bell":        # door bell over the diner door: two bright partials, ringing out
+        n = int(1.6 * SR)
+        t = np.arange(n) / SR
+        x = sum(g * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, g, d in
+                ((2093, 1.0, 0.45), (3140, 0.5, 0.30), (4400, 0.25, 0.18)))
+        x += 0.6 * np.sin(2 * np.pi * 2093 * (t - 0.11).clip(0)) * np.exp(-(t - 0.11).clip(0) / 0.35) * (t > 0.11)
+        return 0.16 * x
+    if kind == "train":       # freight passing outside: low rumble swelling and fading, wheel clacks
+        x = lowpass(brown(n), 180) * 0.8
+        clack = np.zeros(n)
+        k = int(0.03 * SR)
+        c = lowpass(rng.standard_normal(k), 1500) * np.exp(-np.arange(k) / (0.006 * SR))
+        p = 0.0
+        while p < dur - 0.1:
+            for off in (0.0, 0.11):
+                i = int((p + off) * SR)
+                clack[i:i + k] += c[: max(0, min(k, n - i))]
+            p += 0.55
+        shape = np.sin(np.pi * np.linspace(0, 1, n)) ** 1.5
+        return 0.28 * (x + 0.5 * clack) * shape
+    if kind == "horn":        # train horn: two detuned reedy tones, a long pull then a short one
+        x = np.zeros(n)
+        for f in (311, 370, 466):
+            x += np.sign(np.sin(2 * np.pi * f * t)) * 0.3 + np.sin(2 * np.pi * f * t)
+        x = lowpass(x, 1800)
+        gate = ((t > 0.02) & (t < dur * 0.62)) | ((t > dur * 0.72) & (t < dur * 0.97))
+        g = lowpass(gate.astype(float), 25)
+        return 0.13 * x * g
+    if kind == "rattle":      # mug and spoon rattling on the table
+        x = np.zeros(n)
+        k = int(0.02 * SR)
+        hit = highpass(rng.standard_normal(k), 2500) * np.exp(-np.arange(k) / (0.003 * SR))
+        p = 0.0
+        while p < dur - 0.03:
+            i = int(p * SR)
+            x[i:i + k] += hit * rng.uniform(0.3, 1.0)
+            p += rng.uniform(0.04, 0.09)
+        return 0.22 * x * np.sin(np.pi * np.linspace(0, 1, n))
+    if kind == "cut":         # radio signal drop: short crackle then nothing
+        n = int(0.25 * SR)
+        x = highpass(rng.standard_normal(n), 1200) * np.exp(-np.arange(n) / (0.05 * SR))
+        return 0.25 * x
+    if kind == "hum":         # dead carrier: a thin hum left in the speaker
+        x = 0.6 * np.sin(2 * np.pi * 120 * t) + 0.3 * np.sin(2 * np.pi * 240 * t)
+        return 0.03 * x * env(n, 0.05, 0.6)
+    if kind == "ring":        # old phone ring: two bursts of a warbling bell
+        x = np.sin(2 * np.pi * 440 * t) + np.sin(2 * np.pi * 480 * t)
+        trill = (np.sin(2 * np.pi * 20 * t) > 0).astype(float)
+        gate = ((t % 1.6) < 0.7).astype(float)
+        return 0.07 * x * lowpass(trill * gate, 200)
     raise ValueError(kind)
 
 
@@ -138,11 +208,15 @@ def main():
     captions = []
     lines = plan.get("narration", [])
     for li, line in enumerate(lines):
-        audio, sr = k.create(line["say"], voice=line["voice"], speed=speed, lang="en-us")
+        audio, sr = k.create(line["say"], voice=line["voice"], speed=line.get("speed") or speed, lang="en-us")
         audio = trim(np.asarray(audio, dtype=np.float64))
         if sr != SR:  # resample (linear is fine for speech at this ratio)
             audio = np.interp(np.arange(int(len(audio) * SR / sr)) * sr / SR, np.arange(len(audio)), audio)
+        audio = voice_fx(audio, line.get("fx"))
         dur = len(audio) / SR
+        nxt_t = lines[li + 1]["t"] if li + 1 < len(lines) else plan["duration"]
+        if line["t"] + dur > nxt_t - 0.1:
+            print(f"  !! OVERLAP: line at {line['t']} ends {line['t'] + dur:.2f}, next starts {nxt_t}")
         place(voice, audio, line["t"])
         # caption chunks timed by their share of syllables in the spoken line
         weights = [syllables(re.sub(r"\d", "ab", c.replace("*", ""))) for c in line["chunks"]]
@@ -164,7 +238,8 @@ def main():
         place(total, sfx(cue["kind"], cue.get("dur", 1.0)), cue["t"])
     # duck the bed under the voice a little
     duck = 1.0 - 0.35 * np.clip(lowpass(np.abs(voice), 8) * 12, 0, 1)
-    mix = total * duck + 0.9 * voice
+    SFX_GAIN = 0.6   # effects sit well under the voice (Samet, 4 Dec: a bit quieter)
+    mix = SFX_GAIN * total * duck + 0.9 * voice
     mix = mix[: int(plan["duration"] * SR)]
     mix /= max(1.0, np.abs(mix).max() / 0.95)
     sf.write(a.out, mix.astype(np.float32), SR)

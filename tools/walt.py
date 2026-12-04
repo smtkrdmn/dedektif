@@ -211,10 +211,7 @@ def pose(name):
         return figure("neutral", "", booth_back(), arms, front_props=props)
 
     if name == "booth_layer":  # for compositing over a 3D plate: no scenery, clipped at table line
-        arms = limb([(-34, -182), (-56, -140), (-30, -118)]) + hand(-28, -118) + \
-               limb([(34, -182), (58, -140), (40, -118)]) + hand(40, -118)
-        return ('<clipPath id="tableline"><rect x="-400" y="-600" width="800" height="490"/></clipPath>'
-                '<g clip-path="url(#tableline)">' + figure("neutral", "", "", arms) + "</g>")
+        return booth_layer("rest", "neutral")
 
     if name == "walk":
         legs = limb([(-16, -78), (-26, -40), (-36, -8)]) + limb([(16, -78), (22, -40), (34, -10)]) + \
@@ -282,6 +279,41 @@ def pose(name):
     raise ValueError(name)
 
 
+def booth_layer(arms="rest", expr="neutral"):
+    """Walt seated in the booth, no scenery, clipped at the table line (for 3D cards / compositing).
+    arms: rest (hands on table), sip (cup at mouth), phone (phone at right ear), camera (open hand to viewer)."""
+    left = limb([(-34, -182), (-56, -140), (-30, -118)]) + hand(-28, -118)
+    extra, lean, hdy = "", 0, 0
+    if arms == "rest":
+        right = limb([(34, -182), (58, -140), (40, -118)]) + hand(40, -118)
+    elif arms == "sip":
+        # cup rim at the mouth (below the mustache), hand under the cup
+        right = limb([(34, -182), (64, -164), (42, -200)]) + hand(40, -202)
+        extra = cup(24, -204, tilt=-25)
+    elif arms == "phone":
+        # phone over the ear (ear centre is about y -262 with this lean), hand holding its lower half
+        right = limb([(34, -182), (82, -196), (66, -238)]) + hand(64, -240)
+        extra = (f'<rect x="52" y="-286" width="22" height="46" rx="5" fill="#1E1E24" stroke="{OUT}" stroke-width="4" '
+                 f'transform="rotate(10 63 -263)"/>')
+        lean, hdy = -4, 4
+    elif arms == "camera":
+        right = limb([(34, -182), (70, -170), (92, -150)]) + hand(94, -148)
+        lean, hdy = 3, 6
+    else:
+        raise ValueError(arms)
+    body = figure(expr, "", "", left + right, front_props="", lean=lean, head_dy=hdy)
+    if arms == "phone":  # phone sits over the head, at the ear
+        body += f'<g transform="rotate({lean} 0 -88)">{extra}</g>'
+    else:
+        body += f'<g transform="rotate({lean} 0 -88)">{extra}</g>' if extra else ""
+    return ('<clipPath id="tableline"><rect x="-400" y="-600" width="800" height="490"/></clipPath>'
+            '<g clip-path="url(#tableline)">' + body + "</g>")
+
+
+# booth layers used in Dead Air Part 1 (arms, expression)
+BOOTH_LAYERS = [("rest", "neutral"), ("rest", "dry"), ("rest", "noticing"), ("sip", "skeptical"),
+                ("phone", "soft"), ("camera", "stern")]
+
 EXPRESSIONS = ["neutral", "skeptical", "noticing", "thinking", "dry", "soft", "stern", "tired"]
 POSES = ["stand", "booth", "walk", "point_cane", "tap", "examine", "napkin", "sip", "camera", "sit_knee"]
 
@@ -314,6 +346,13 @@ def main():
     # compositing layers (not in sheets)
     open(os.path.join(DST, "walt_layer_booth_seated.svg"), "w").write(
         svg(400, 480, f'<g transform="translate(200 470)">{pose("booth_layer")}</g>'))
+    sheet = []
+    for i, (a, e) in enumerate(BOOTH_LAYERS):
+        open(os.path.join(DST, f"walt_layer_booth_{a}_{e}.svg"), "w").write(
+            svg(400, 480, f'<g transform="translate(200 470)">{booth_layer(a, e)}</g>'))
+        sheet.append(f'<g transform="translate({i * 400} 0)"><g transform="translate(200 470)">{booth_layer(a, e)}</g>'
+                     f'{label(200, 420, f"{a} · {e}")}</g>')
+    open(os.path.join(DST, "sheet_booth_layers.svg"), "w").write(svg(400 * len(BOOTH_LAYERS), 480, "".join(sheet), BG))
 
     # expression sheet 4x2
     body = []

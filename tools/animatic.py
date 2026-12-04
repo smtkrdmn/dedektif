@@ -18,7 +18,9 @@ def main(shot, out):
                     os.path.join(ROOT, "planner", "shots", f"{shot}.json"), baked], check=True)
     fdir = tempfile.mkdtemp()
     subprocess.run(["node", os.path.join(ROOT, "planner", "capture.mjs"), shot, fdir], check=True)
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "post_frames.py"), baked, fdir, out], check=True)
+    mix = os.path.join(ROOT, "renders", "audio", f"{shot}_mix.wav")
+    extra = ["--audio", mix] if os.path.exists(mix) else []
+    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "post_frames.py"), baked, fdir, out] + extra, check=True)
 
 
 if __name__ == "__main__":
