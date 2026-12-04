@@ -20,6 +20,8 @@
     <path d="M170 560 Q120 640 160 700 L210 700 Q190 650 220 590 Z"/>
     <!-- mic on its arm, in front of his face -->
     <rect x="96" y="268" width="50" height="104" rx="24"/>
-    <path d="M121 372 L121 420 L60 500" fill="none" stroke="#0b080c" stroke-width="12" stroke-linecap="round"/>
+    <!-- mic stand: short neck, boom down to a desk post that runs out of frame (the desk hides its foot) -->
+    <path d="M121 372 L121 430 L72 520 L72 800" fill="none" stroke="#0b080c" stroke-width="12" stroke-linejoin="round"/>
+    <circle cx="72" cy="520" r="10"/>
   </g>
 </svg>

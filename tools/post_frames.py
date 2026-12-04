@@ -39,14 +39,13 @@ def draw_line(img, text, y_frac, size, age, plate=False):
     x = (W - sum(widths)) / 2
     y = H * y_frac
     stroke = max(4, int(size * 0.11))
-    if plate:  # dark backing plate with a red rule, for titles
+    if plate:  # solid red backing plate, for titles
         pad_x, pad_y = size * 0.55, size * 0.42
         x0, x1 = x - pad_x, x + sum(widths) + pad_x
         y0, y1 = y - size * 0.62 - pad_y / 2, y + size * 0.62 + pad_y / 2
         overlay = Image.new("RGBA", img.size, (0, 0, 0, 0))
         od = ImageDraw.Draw(overlay)
-        od.rounded_rectangle((x0, y0, x1, y1), radius=size * 0.18, fill=(10, 8, 12, 215))
-        od.rectangle((x0 + size * 0.3, y1 - size * 0.12, x1 - size * 0.3, y1 - size * 0.06), fill=(200, 40, 44, 255))
+        od.rounded_rectangle((x0, y0, x1, y1), radius=size * 0.18, fill=(184, 50, 44, 240))  # Walt red #B8322C
         img.paste(Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB"))
         d = ImageDraw.Draw(img)
     for (p, col), w in zip(parts, widths):
