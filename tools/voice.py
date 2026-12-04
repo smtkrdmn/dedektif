@@ -59,7 +59,7 @@ def voice_fx(a, kind):
     if kind == "radio":
         y = bandpass(a, 300, 3400)
         y = np.tanh(2.2 * y / (np.abs(y).max() + 1e-9)) * 0.8 * np.abs(a).max()
-        return y + 0.004 * bandpass(rng.standard_normal(len(a)), 900, 3500)
+        return y
     if kind == "phone":
         y = bandpass(a, 450, 2900)
         return np.tanh(3.0 * y / (np.abs(y).max() + 1e-9)) * 0.75 * np.abs(a).max()

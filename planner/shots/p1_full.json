@@ -983,11 +983,10 @@
       "t": 16.9,
       "voice": "am_adam:0.65+am_fenrir:0.35",
       "speed": 1.08,
-      "say": "There's my eleven fifty. Twenty years. Never missed once.",
+      "say": "Twenty years. Never missed it once.",
       "chunks": [
-        "\u201cThere's my *11:50*.\u201d",
         "Twenty years.",
-        "Never missed once."
+        "Never missed it once."
       ],
       "pitch": -3,
       "age": true
@@ -1015,12 +1014,13 @@
       "age": true
     },
     {
-      "t": 27.6,
+      "t": 26.3,
       "voice": "am_onyx",
       "speed": 1.05,
       "fx": "radio",
-      "say": "You're on the Owl's Line, hon. Go ahead.",
+      "say": "There's my eleven fifty. You're on the Owl's Line, hon. Go ahead.",
       "chunks": [
+        "\u201cThere's my *11:50*.\u201d",
         "You're on the Owl's Line, hon.",
         "Go ahead."
       ]
@@ -1138,11 +1138,6 @@
       "dur": 4.4
     },
     {
-      "t": 7.4,
-      "kind": "room",
-      "dur": 39.1
-    },
-    {
       "t": 20.1,
       "kind": "bell"
     },
@@ -1166,11 +1161,6 @@
       "kind": "cut"
     },
     {
-      "t": 34.6,
-      "kind": "hum",
-      "dur": 3.8
-    },
-    {
       "t": 38.4,
       "kind": "rewind",
       "dur": 0.8
@@ -1190,11 +1180,6 @@
       "dur": 0.6
     },
     {
-      "t": 46.5,
-      "kind": "studio",
-      "dur": 4.0
-    },
-    {
       "t": 46.7,
       "kind": "title_hit"
     },
@@ -1202,11 +1187,6 @@
       "t": 50.2,
       "kind": "whoosh_out",
       "dur": 0.6
-    },
-    {
-      "t": 50.5,
-      "kind": "room",
-      "dur": 13.5
     },
     {
       "t": 56.0,
@@ -1300,18 +1280,13 @@
     },
     {
       "t0": 16.9,
-      "t1": 18.443,
-      "text": "\u201cThere's my *11:50*.\u201d"
-    },
-    {
-      "t0": 18.443,
-      "t1": 19.104,
+      "t1": 17.509,
       "text": "Twenty years."
     },
     {
-      "t0": 19.104,
-      "t1": 21.026,
-      "text": "Never missed once."
+      "t0": 17.509,
+      "t1": 19.529,
+      "text": "Never missed it once."
     },
     {
       "t0": 22.6,
@@ -1330,16 +1305,21 @@
     },
     {
       "t0": 25.0,
-      "t1": 26.36,
+      "t1": 26.3,
       "text": "Is he?"
     },
     {
-      "t0": 27.6,
-      "t1": 29.196,
+      "t0": 26.3,
+      "t1": 27.665,
+      "text": "\u201cThere's my *11:50*.\u201d"
+    },
+    {
+      "t0": 27.665,
+      "t1": 29.225,
       "text": "You're on the Owl's Line, hon."
     },
     {
-      "t0": 29.196,
+      "t0": 29.225,
       "t1": 30.3,
       "text": "Go ahead."
     },
