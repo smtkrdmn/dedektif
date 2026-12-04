@@ -1408,5 +1408,55 @@
       "t1": 63.829,
       "text": "Your move, detective."
     }
+  ],
+  "radio_bed": [
+    {
+      "t0": 0.0,
+      "t1": 4.4,
+      "voice": "am_onyx",
+      "speed": 1.05,
+      "gain": 0.22,
+      "say": [
+        "Good evening, night owls. Dale Whitaker here, and you're on the Owl's Line.",
+        "Lotta calls tonight about the fog down by the river.",
+        "Now, my old man used to say, fog's just a cloud that got tired.",
+        "Next caller, you're on the air. Go ahead.",
+        "Uh huh. Uh huh. Well, I hear you, friend.",
+        "Lines are open till one, so keep 'em coming.",
+        "Alright. Let's take another one.",
+        "Go ahead, caller.",
+        "Sure, sure. That's a good one."
+      ]
+    },
+    {
+      "t0": 7.4,
+      "t1": 27.5,
+      "voice": "am_onyx",
+      "speed": 1.05,
+      "gain": 0.22,
+      "say": [
+        "Good evening, night owls. Dale Whitaker here, and you're on the Owl's Line.",
+        "Lotta calls tonight about the fog down by the river.",
+        "Now, my old man used to say, fog's just a cloud that got tired.",
+        "Next caller, you're on the air. Go ahead.",
+        "Uh huh. Uh huh. Well, I hear you, friend.",
+        "Lines are open till one, so keep 'em coming.",
+        "Alright. Let's take another one.",
+        "Go ahead, caller.",
+        "Sure, sure. That's a good one."
+      ]
+    },
+    {
+      "t0": 30.0,
+      "t1": 34.6,
+      "voice": "am_onyx",
+      "speed": 1.05,
+      "gain": 0.22,
+      "say": [
+        "Alright. Let's take another one.",
+        "Go ahead, caller.",
+        "Sure, sure. That's a good one."
+      ]
+    }
   ]
 }

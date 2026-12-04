@@ -257,6 +257,21 @@ def main():
     total = np.zeros(int((plan["duration"] + 1.0) * SR))
     voice = np.zeros_like(total)
     captions = []
+    # background radio talk: quiet, under everything, no captions, cut hard at its "until"
+    bed = np.zeros_like(total)
+    for b in plan.get("radio_bed", []):
+        t = b["t0"]
+        for say in b["say"]:
+            if t >= b["t1"]:
+                break
+            segs = synth_line(k, {"voice": b["voice"], "say": say, "fx": "radio", "speed": b.get("speed", 1.0)}, 1.0)
+            a_ = np.concatenate([x for x, _ in segs])
+            room = int((b["t1"] - t) * SR)
+            a_ = a_[:room]
+            if len(a_) == room:  # fade the cut a little so it is not a click
+                a_[-480:] *= np.linspace(1, 0, 480)
+            place(bed, a_ * b.get("gain", 0.2), t)
+            t += len(a_) / SR + b.get("gap", 0.35)
     lines = plan.get("narration", [])
     for li, line in enumerate(lines):
         segs = synth_line(k, line, speed)  # [(audio, syllables)], sentence by sentence
@@ -303,7 +318,8 @@ def main():
     # duck the bed under the voice a little
     duck = 1.0 - 0.35 * np.clip(lowpass(np.abs(voice), 8) * 12, 0, 1)
     SFX_GAIN = 0.6   # effects sit well under the voice (Samet, 4 Dec: a bit quieter)
-    mix = SFX_GAIN * total * duck + 0.9 * voice
+    bed_duck = 1.0 - 0.6 * np.clip(lowpass(np.abs(voice), 8) * 12, 0, 1)
+    mix = SFX_GAIN * total * duck + bed * bed_duck + 0.9 * voice
     mix = mix[: int(plan["duration"] * SR)]
     mix /= max(1.0, np.abs(mix).max() / 0.95)
     sf.write(a.out, mix.astype(np.float32), SR)
